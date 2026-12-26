@@ -17,7 +17,7 @@ BT="${DSB_BT:-/tmp/dsb/sdk/build-tools/android-14}"
 AJ="${DSB_AJ:-/tmp/dsb/sdk/platforms/android-34/android.jar}"
 APP="$ROOT/android/app"
 APK_DIR="$ROOT/releases"
-OUT="$APK_DIR/dentalset-1.01.apk"
+OUT="$APK_DIR/dentalset-1.02.apk"
 
 mkdir -p "$APK_DIR"
 cd "$APP"
