@@ -1,0 +1,21 @@
+# خروجی‌های ساخت اندروید
+android/app/build/
+android/build/
+*.class
+*.dex
+*.apk.idsig
+
+# کلید امضا — بیرون از گیت نگه داشته شود و جداگانه پشتیبان گرفته شود
+android/app/keystore/
+*.keystore
+*.jks
+
+# پوشهٔ داخلی Freebuff Desktop
+.freebuff/
+
+# فایل‌های موقت و سیستم
+_check.js
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

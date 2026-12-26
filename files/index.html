@@ -1,0 +1,2851 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b34">
+<title>دنتال ست | مدیریت بیماران و نوبت‌های دندانپزشکی</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0d1b34; --navy-2:#16305a; --ink:#14203a; --muted:#6a7691;
+    --bg:#f4f6fb; --card:#fff; --line:#e4e9f2;
+    --blue:#2f6df6; --blue-soft:#eaf0ff;
+    --green:#0f9d58; --green-soft:#e7f8ef;
+    --amber:#b7791f; --amber-soft:#fff5e0;
+    --red:#d64545; --red-soft:#fdecec;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  /* بدون این قاعده، عناصری که display دارند با hidden پنهان نمی‌شوند */
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Vazirmatn","Segoe UI",Tahoma,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+  .app{min-height:100vh;display:flex;flex-direction:column}
+
+  /* ---------- header ---------- */
+  .topbar{
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);
+    color:#fff; padding:16px 16px 0; position:sticky; top:0; z-index:20;
+    box-shadow:0 6px 24px rgba(13,27,52,.18);
+  }
+  .topbar-inner{max-width:960px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:42px;height:42px;border-radius:12px;display:block;flex:0 0 auto;
+    object-fit:cover;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)
+  }
+  .brand-name{font-size:18px;font-weight:700;letter-spacing:.2px}
+  .brand-sub{font-size:11.5px;opacity:.72;margin-top:2px}
+  .plan-badge{
+    margin-inline-start:auto;font-size:11.5px;font-weight:600;padding:6px 11px;border-radius:999px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);white-space:nowrap
+  }
+  .plan-badge.gold{background:linear-gradient(90deg,#f6c453,#e9a412);color:#3a2a00;border-color:transparent}
+  .tabs{display:flex;gap:4px;margin-top:14px;max-width:960px;margin-inline:auto}
+  .tab{
+    border:0;background:transparent;color:rgba(255,255,255,.68);font-size:13.5px;font-weight:600;
+    padding:11px 14px;border-radius:12px 12px 0 0;cursor:pointer;display:flex;align-items:center;gap:6px
+  }
+  .tab.active{background:var(--bg);color:var(--ink)}
+  .tab .count{
+    background:var(--red);color:#fff;font-size:10.5px;min-width:18px;height:18px;border-radius:999px;
+    display:inline-grid;place-items:center;padding:0 4px
+  }
+
+  /* ---------- layout ---------- */
+  main{flex:1;width:100%;max-width:960px;margin:0 auto;padding:16px 14px 40px}
+  .panel{animation:fade .18s ease-out}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h2{font-size:15.5px;margin:6px 0 12px}
+  .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .toolbar{display:flex;gap:8px;margin-bottom:12px}
+  .search{
+    flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;
+    font-family:inherit;font-size:13.5px;color:var(--ink);outline:none;min-width:0
+  }
+  .search:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    border:0;border-radius:12px;padding:11px 15px;font-size:13.5px;font-weight:600;cursor:pointer;
+    transition:filter .15s,transform .05s;white-space:nowrap
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.soft{background:var(--blue-soft);color:var(--blue)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:#cfd7e6}
+  .btn.link{background:transparent;color:var(--muted);padding:8px 6px}
+  .btn.danger{color:var(--red)}
+  .btn.sm{padding:8px 12px;font-size:12.5px;border-radius:10px}
+  .btn.block{width:100%}
+  .icon-btn{border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
+
+  /* ---------- stats ---------- */
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+  .stat b{display:block;font-size:19px;margin-bottom:2px}
+  .stat span{font-size:11.5px;color:var(--muted)}
+  .stat.red b{color:var(--red)} .stat.amber b{color:var(--amber)} .stat.green b{color:var(--green)}
+  .stat.clickable{cursor:pointer}
+  .stat.clickable:hover{border-color:#cfd7e6}
+  .stat.clickable:active{transform:scale(.985)}
+  .filter-chip{
+    background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:600;border-radius:10px;
+    padding:8px 11px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px
+  }
+  .kv{display:grid;gap:9px;margin-bottom:14px}
+  .kv-row{
+    display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.8;
+    border-bottom:1px dashed var(--line);padding-bottom:8px
+  }
+  .kv-row > span:first-child{color:var(--muted);flex:0 0 auto}
+  .kv-row > span:last-child{font-weight:600;text-align:left}
+  .kv-note{background:#f8fafd;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.9}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;background:#f2f5fb;border:1px solid var(--line);
+    border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600
+  }
+  .chip button{border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+  .chip button:hover{color:var(--red)}
+  .acct{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:#f8fafd;border-radius:11px;padding:8px 12px;font-size:13px
+  }
+
+  /* ---------- vehicle cards ---------- */
+  .cards{display:grid;gap:11px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .car-title{font-size:15px;font-weight:700}
+  .car-plate{
+    font-size:12px;color:var(--muted);margin-top:3px;border:1px solid var(--line);
+    border-radius:6px;display:inline-block;padding:2px 7px;background:#fbfcfe;font-weight:600
+  }
+  .pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .pill.ok{background:var(--green-soft);color:var(--green)}
+  .pill.soon{background:var(--amber-soft);color:var(--amber)}
+  .pill.overdue{background:var(--red-soft);color:var(--red)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:11px 0 0;font-size:12px;color:var(--muted)}
+  .next{
+    margin-top:11px;background:#f8fafd;border:1px dashed var(--line);border-radius:11px;
+    padding:9px 11px;font-size:12.5px;line-height:1.7
+  }
+  .next b{font-weight:700}
+  .card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .empty-state{
+    background:#fff;border:1px dashed #cfd7e6;border-radius:var(--radius);padding:26px 18px;text-align:center
+  }
+  .empty-state .big{font-size:34px}
+  .empty-state p{color:var(--muted);font-size:13px;line-height:1.9;margin:8px 0 14px}
+
+  /* ---------- reminders ---------- */
+  .rem{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px;
+    display:flex;gap:10px;align-items:center;justify-content:space-between;border-inline-start:4px solid var(--line)
+  }
+  .rem.overdue{border-inline-start-color:var(--red)}
+  .rem.soon{border-inline-start-color:var(--amber)}
+  .rem.ok{border-inline-start-color:var(--green)}
+  .rem-title{font-size:13.5px;font-weight:700}
+  .rem-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .rem-due{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .rem-due em{font-style:normal;color:var(--ink);font-weight:600}
+
+  /* ---------- settings ---------- */
+  .scard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .scard h3{margin:0 0 4px;font-size:14px}
+  .scard .hint{font-size:12px;color:var(--muted);line-height:1.9;margin:0 0 12px}
+  details.scard.collapse{padding:0}
+  details.scard.collapse>summary{list-style:none;cursor:pointer;padding:16px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+  details.scard.collapse>summary::-webkit-details-marker{display:none}
+  details.scard.collapse>summary::after{content:"▾";color:var(--muted);font-size:12px;transition:transform .15s}
+  details.scard.collapse[open]>summary::after{transform:rotate(180deg)}
+  details.scard.collapse .collapse-body{padding:0 16px 16px}
+  .plans{display:grid;gap:9px}
+  .plan{
+    border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;cursor:pointer;
+    display:flex;gap:10px;align-items:flex-start;background:#fbfcfe
+  }
+  .plan.sel{border-color:var(--blue);background:var(--blue-soft)}
+  .plan.sel.gold{border-color:#e9a412;background:#fffaf0}
+  .plan input{margin-top:3px;accent-color:var(--blue)}
+  .plan b{font-size:13.5px;display:block;margin-bottom:3px}
+  .plan small{font-size:11.5px;color:var(--muted);line-height:1.8;display:block}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .input,select,textarea{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;
+    font-family:inherit;font-size:13.5px;color:var(--ink);outline:none
+  }
+  .input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  textarea{resize:vertical;min-height:104px;line-height:1.9}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .date-row{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;gap:6px}
+  .datehint{font-size:11px;color:var(--muted);margin-top:5px}
+  /* ---------- تقویم شمسی و ساعت ---------- */
+  .jcal{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+  .jcal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+  .jcal-title{font-weight:700;font-size:13px}
+  .jcal-nav{width:32px;height:32px;border:1px solid var(--line);background:#f8fafd;border-radius:9px;cursor:pointer;font-size:16px;line-height:1;color:var(--ink);font-family:inherit}
+  .jcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .jcal-grid .wd{font-size:10.5px;color:var(--muted);text-align:center;padding:3px 0;font-weight:700}
+  .jcal-day{border:0;background:transparent;border-radius:9px;padding:8px 0;font-family:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+  .jcal-day:hover{background:#f1f4f9}
+  .jcal-day.today{border:1px solid var(--blue);font-weight:700}
+  .jcal-day.sel{background:var(--blue);color:#fff;font-weight:700}
+  .jcal-day.empty{visibility:hidden;cursor:default}
+  .jcal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+  .time-row{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+  .time-row span{font-weight:700}
+
+  /* ---------- modal ---------- */
+  .modal-root{
+    position:fixed;inset:0;background:rgba(13,27,52,.48);display:none;align-items:flex-end;
+    justify-content:center;z-index:60;padding:0
+  }
+  .modal-root.open{display:flex}
+  .modal{
+    background:#fff;width:100%;max-width:560px;max-height:92vh;border-radius:20px 20px 0 0;
+    display:flex;flex-direction:column;overflow:hidden;animation:up .2s ease-out
+  }
+  @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 16px;border-bottom:1px solid var(--line)
+  }
+  .modal-head h3{margin:0;font-size:15px}
+  .modal-body{padding:15px 16px;overflow-y:auto;flex:1}
+  .modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;background:#fbfcfe}
+  .modal-foot .btn{flex:1}
+  .sent-note{
+    font-size:11.5px;line-height:1.9;background:var(--amber-soft);color:#7a5310;border-radius:11px;
+    padding:10px 12px;margin-top:10px
+  }
+  .legend{font-size:11.5px;color:var(--muted);line-height:2;margin-top:8px}
+  .chip{background:#f1f4f9;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;direction:ltr;color:var(--ink)}
+  .legend code{background:#eef2f9;border-radius:5px;padding:1px 5px;font-family:inherit;color:var(--ink)}
+  .timeline{list-style:none;margin:0;padding:0}
+  .tl-item{border-inline-start:2px solid var(--line);padding:0 12px 14px;position:relative}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{
+    content:"";position:absolute;inset-inline-start:-5px;top:3px;width:8px;height:8px;border-radius:50%;
+    background:var(--blue);box-shadow:0 0 0 3px #fff
+  }
+  .tl-title{font-size:13px;font-weight:700}
+  .tl-meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.9}
+  .tl-note{font-size:12px;margin-top:5px;background:#f8fafd;border-radius:8px;padding:6px 9px;line-height:1.8}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90%;
+    background:var(--navy);color:#fff;font-size:12.5px;padding:11px 16px;border-radius:12px;
+    box-shadow:0 10px 30px rgba(13,27,52,.3);opacity:0;transform:translateY(10px);
+    transition:.22s;pointer-events:none;z-index:90
+  }
+  .toast.show{opacity:1;transform:none}
+
+  /* ---------- ورود / ثبت‌نام ---------- */
+  .auth{
+    min-height:100vh;display:grid;place-items:center;padding:22px 16px;
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%)
+  }
+  .auth-card{
+    width:100%;max-width:400px;background:#fff;border-radius:20px;padding:22px;
+    box-shadow:0 20px 50px rgba(13,27,52,.35)
+  }
+  .auth-head{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+  .auth-logo{width:52px;height:52px;border-radius:14px;object-fit:cover}
+  .auth-title{font-size:17px;font-weight:800}
+  .auth-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .auth-tabs{display:flex;background:#f2f5fb;border-radius:12px;padding:4px;margin-bottom:16px}
+  .auth-tab{
+    flex:1;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--muted);
+    padding:9px;border-radius:9px;cursor:pointer;font-family:inherit
+  }
+  .auth-tab.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(13,27,52,.08)}
+  .auth-msg{font-size:12px;color:var(--red);min-height:16px;margin:2px 0 10px;line-height:1.7}
+  .auth-note{font-size:11.5px;color:var(--muted);line-height:1.9;margin:12px 0 0;text-align:center}
+
+  @media(min-width:720px){
+    .modal-root{align-items:center}
+    .modal{border-radius:20px;max-height:88vh}
+    .cards{grid-template-columns:1fr 1fr}
+    .grid-2{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<!-- ورود / ثبت‌نام -->
+<div class="auth" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-head">
+      <svg viewBox="0 0 64 64" width="64" height="64" aria-label="دنتال ست" style="display:block"><path d="M32 6c-6 0-11 3-14 8-3 5-4 11-2 16 1 4 3 9 4 13 1 5 2 10 4 13 2 4 5 6 8 6s6-2 8-6c2-3 3-8 4-13 1-4 3-9 4-13 2-5 1-11-2-16-3-5-8-8-14-8z" fill="#3b82f6"/><path d="M24 22c2-3 5-5 8-5s6 2 8 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div>
+        <div class="auth-title">دنتال ست</div>
+        <div class="auth-sub">یادآور اقدامات دندانپزشکی</div>
+      </div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth="login">ورود</button>
+      <button class="auth-tab" data-auth="register">ثبت‌نام</button>
+    </div>
+    <div id="authBody"></div>
+    <div id="restoreCard" hidden style="margin-top:14px;border-top:1px dashed #dfe6f3;padding-top:14px">
+      <p class="hint" style="margin-bottom:10px">
+        قبلاً از دنتال ست استفاده می‌کردی و برنامه را پاک و دوباره نصب کرده‌ای؟
+        با زدن این دکمه، حساب و همهٔ بیماران خودکار برمی‌گردند.
+      </p>
+      <button class="btn primary block" id="autoRestoreBtn">بازیابی خودکار اطلاعات قبلی</button>
+      <p class="hint" id="restoreNote" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="appRoot" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" width="42" height="42" aria-label="دنتال ست" style="display:block"><path d="M32 6c-6 0-11 3-14 8-3 5-4 11-2 16 1 4 3 9 4 13 1 5 2 10 4 13 2 4 5 6 8 6s6-2 8-6c2-3 3-8 4-13 1-4 3-9 4-13 2-5 1-11-2-16-3-5-8-8-14-8z" fill="#3b82f6"/><path d="M24 22c2-3 5-5 8-5s6 2 8 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        <div>
+          <div class="brand-name">دنتال ست</div>
+          <div class="brand-sub" id="brandSub">یادآور اقدامات دندانپزشکی</div>
+        </div>
+        <span class="plan-badge" id="planBadge">دمو</span>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="vehicles">دفتر مطب</button>
+        <button class="tab" data-tab="reminders">یادآوری‌ها <span class="count" id="dueCount" hidden>۰</span></button>
+        <button class="tab" data-tab="broadcast">اطلاع‌رسانی‌ها</button>
+        <button class="tab" data-tab="settings">تنظیمات</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- بیماران -->
+    <section class="panel" id="tab-vehicles">
+      <div class="toolbar">
+        <input class="search" id="search" placeholder="جست‌وجو: نام بیمار، شمارهٔ پرونده یا تلفن…">
+        <button class="btn primary" id="addVehicleBtn">+ بیمار</button>
+      </div>
+      <div class="stat-row" id="stats"></div>
+      <div class="cards" id="vehicleList"></div>
+      <div class="empty-state" id="vehicleEmpty" hidden>
+        <div class="big">🦷</div>
+        <p>هنوز بیماری ثبت نشده.<br>اولین بیمار را اضافه کن تا اقدامات دندانپزشکی‌اش را ثبت کنیم.</p>
+        <button class="btn primary" id="emptyAddBtn">افزودن بیمار</button>
+      </div>
+    </section>
+
+    <!-- یادآوری‌ها -->
+    <section class="panel" id="tab-reminders" hidden>
+      <div class="row-between">
+        <h2>یادآوری‌های سررسید</h2>
+        <label style="font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center">
+          <input type="checkbox" id="showAll"> نمایش همهٔ اقدام‌ها
+        </label>
+      </div>
+      <div id="reminderList"></div>
+    </section>
+
+    <!-- اطلاع‌رسانی‌ها -->
+    <section class="panel" id="tab-broadcast" hidden>
+      <div class="row-between">
+        <h2>اطلاع‌رسانی به بیماران</h2>
+        <span class="hint" id="broadcastStat" style="margin:0"></span>
+      </div>
+      <div class="scard">
+        <h3>متن پیام</h3>
+        <p class="hint">
+          پیامی که اینجا می‌نویسی برای همهٔ شماره‌های ثبت‌شده در برنامه (شمارهٔ تماس بیماران) فرستاده می‌شود؛
+          هر شماره فقط یک بار.
+        </p>
+        <p class="hint">
+          در اندروید دو راه داری: «ارسال گروهی» پیام‌رسان گوشی را با همهٔ شماره‌ها در یک گفت‌وگو باز می‌کند
+          تا در لیست پیام‌ها یک چت دیده شود (خودت دکمهٔ ارسال را می‌زنی)؛ «ارسال تک‌تک» بدون باز کردن
+          پیام‌رسان می‌فرستد ولی هر شماره یک پیام جدا می‌شود.
+        </p>
+        <p class="hint">
+          نام مطب و شمارهٔ تماسی که در تنظیمات ثبت کرده‌ای خودکار به انتهای همین پیام اضافه می‌شود.
+        </p>
+        <textarea id="broadcastBody" placeholder="مثلاً: بیمار گرامی، مطب از ۱۵ ماه تعطیل است. پس از بازگشایی اطلاع می‌دهیم."></textarea>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn primary" id="broadcastSend">ارسال به همه</button>
+          <button class="btn ghost" id="broadcastCopy">کپی متن</button>
+        </div>
+      </div>
+      <div class="scard">
+        <h3>شماره‌های دریافت‌کننده</h3>
+        <div class="chips" id="broadcastPhones"></div>
+        <p class="hint" id="broadcastEmpty" hidden style="margin:8px 0 0">
+          هنوز شماره‌ای ثبت نشده؛ برای هر بیمار در بخش ویرایش، شمارهٔ تماس را وارد کن.
+        </p>
+      </div>
+    </section>
+
+    <!-- تنظیمات -->
+    <section class="panel" id="tab-settings" hidden>
+      <div class="scard">
+        <h3>حساب کاربری</h3>
+        <div class="acct">
+          <span id="acctPhone">—</span>
+          <button class="btn ghost sm danger" id="logoutBtn">خروج از حساب</button>
+        </div>
+      </div>
+
+      <div class="scard">
+        <h3>نسخهٔ برنامه</h3>
+        <p class="hint">
+          نسخهٔ <b>استاندارد</b> برای استفادهٔ شخصی است و در نسخهٔ دمو هر کاربر می‌تواند <b>۳ بیمار</b> ثبت کند.
+          نسخهٔ <b>طلایی</b> برای دندانپزشکان است و بیمار نامحدود (بیماران مطب) با ثبت کارهای انجام‌شده دارد.
+        </p>
+        <div class="plans" id="plans"></div>
+      </div>
+
+      <div class="scard" id="lockedSettings" hidden>
+        <h3>🔒 تنظیمات نسخهٔ طلایی</h3>
+        <p class="hint">
+          نام مطب، شمارهٔ خط ارسال، متن پیامک، مدیریت داده‌ها و پشتیبان‌گیری مخصوص نسخهٔ طلایی است.
+          با فعال‌سازی نسخهٔ طلایی، همهٔ این تنظیمات باز می‌شود.
+        </p>
+        <button class="btn primary block" id="activateBtn">وارد کردن کد فعال‌سازی</button>
+      </div>
+
+      <div id="premiumSettings">
+      <div class="scard">
+        <h3>عناوین اقدام‌ها</h3>
+        <p class="hint">
+          این عنوان‌ها در پنجرهٔ «ثبت اقدام» نمایش داده می‌شوند. هر عنوانی که مطبت انجام نمی‌دهد را حذف کن
+          یا عنوان دلخواه خودت را اضافه کن. اقدامات قبلی که با همین عنوان ثبت شده‌اند دست‌نخورده می‌مانند.
+        </p>
+        <div class="chips" id="typeChips"></div>
+        <div class="field" style="margin:12px 0 0">
+          <label>عنوان جدید</label>
+          <div style="display:flex;gap:8px">
+            <input class="input" id="newTypeName" placeholder="مثلاً: جراحی لثه" style="flex:1;min-width:0">
+            <button class="btn primary" id="addTypeBtn">افزودن</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <h3>اطلاعات شما</h3>
+        <p class="hint">این اطلاعات در متن پیامک یادآوری و فاکتور استفاده می‌شود.</p>
+        <div class="field">
+          <label>نام مطب / نام شما</label>
+          <input class="input" id="shopName" placeholder="مثلاً: مطب دندانپزشکی مهر">
+        </div>
+        <div class="field">
+          <label>شمارهٔ کارت (برای فاکتور)</label>
+          <input class="input" id="cardNumber" inputmode="numeric" placeholder="6037 9975 1234 5678"
+            dir="ltr" style="text-align:left;letter-spacing:1px">
+        </div>
+        <div class="field">
+          <label>شمارهٔ شبا (برای فاکتور)</label>
+          <input class="input" id="shaba" placeholder="IR000000000000000000000000"
+            dir="ltr" style="text-align:left;letter-spacing:1px">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>شمارهٔ خط ارسال پیامک</label>
+          <input class="input" id="senderLine" placeholder="مثلاً: ۰۹۱۲۱۲۳۴۵۶۷" inputmode="tel">
+        </div>
+      </div>
+
+      <details class="scard collapse" id="smsTemplateCard">
+        <summary>متن پیامک‌ها</summary>
+        <div class="collapse-body">
+          <div class="field">
+            <label style="color:var(--ink);font-size:13px">متن پیامک ثبت نوبت</label>
+            <p class="hint" style="margin-bottom:8px">بعد از ثبت نوبت برای بیمار، همین متن فرستاده می‌شود.</p>
+            <textarea id="apptConfirmTemplate" spellcheck="false"></textarea>
+            <div class="legend">
+              <code>{name}</code> نام بیمار · <code>{reason}</code> علت نوبت · <code>{date}</code> تاریخ ·
+              <code>{time}</code> ساعت · <code>{clinic}</code> نام مطب
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn primary" id="saveApptConfirm">ذخیرهٔ متن</button>
+              <button class="btn ghost" id="resetApptConfirm">متن پیش‌فرض</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+            <label style="color:var(--ink);font-size:13px">متن پیامک یادآوری نوبت</label>
+            <p class="hint" style="margin-bottom:8px">برای یادآوری نوبت (دستی یا خودکار در روزهای تنظیم‌شده) فرستاده می‌شود.</p>
+            <textarea id="appointmentTemplate" spellcheck="false"></textarea>
+            <div class="legend">
+              <code>{name}</code> نام بیمار · <code>{reason}</code> علت نوبت · <code>{date}</code> تاریخ ·
+              <code>{time}</code> ساعت · <code>{clinic}</code> نام مطب
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn primary" id="saveApptTemplate">ذخیرهٔ متن</button>
+              <button class="btn ghost" id="resetApptTemplate">متن پیش‌فرض</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;margin-bottom:0">
+            <label style="color:var(--ink);font-size:13px">متن پیامک یادآوری اقدام دوره‌ای</label>
+            <p class="hint" style="margin-bottom:8px">برای یادآوری سررسید اقدام‌ها (مثل جرم‌گیری یا معاینهٔ دوره‌ای) فرستاده می‌شود.</p>
+            <textarea id="template" spellcheck="false"></textarea>
+            <div class="legend">
+              <code>{name}</code> نام بیمار ·
+              <code>{service}</code> نوع اقدام · <code>{due}</code> زمان سررسید · <code>{clinic}</code> نام مطب
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn primary" id="saveTemplate">ذخیرهٔ متن</button>
+              <button class="btn ghost" id="resetTemplate">متن پیش‌فرض</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="scard">
+        <h3>نحوهٔ ارسال پیامک</h3>
+        <p class="hint" id="smsNote" style="margin-bottom:0">
+          در این نسخهٔ وب، با زدن دکمهٔ «ارسال پیامک» گوشی تو پیام‌رسان را با شمارهٔ بیمار و متن آماده باز می‌کند
+          و خودت دکمهٔ ارسال را می‌زنی؛ یعنی پیامک از سیم‌کارت خودت می‌رود و هیچ هزینهٔ اقدام واسط ندارد.
+          در نسخهٔ اندروید (APK) با اجازهٔ سیستم، پیامک مستقیماً و بدون باز کردن پیام‌رسان ارسال می‌شود.
+        </p>
+      </div>
+
+      <div class="scard">
+        <h3>ارسال خودکار پیامک یادآوری</h3>
+        <p class="hint">
+          وقتی روشن باشد، برنامه خودش در تاریخ سررسید هر اقدام (منهای روزهایی که انتخاب می‌کنی)
+          پیامک یادآوری را از خط همین گوشی برای شمارهٔ بیمار می‌فرستد؛ حتی اگر برنامه باز نباشد.
+        </p>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:12px;cursor:pointer">
+          <input type="checkbox" id="autoSms" style="width:20px;height:20px">
+          <span>پیامک خودکار فعال باشد</span>
+        </label>
+        <div class="field" style="margin-bottom:8px">
+          <label>چند روز قبل از تاریخ سررسید فرستاده شود؟</label>
+          <input class="input" id="autoSmsDays" inputmode="numeric" placeholder="3">
+        </div>
+        <p class="hint" id="autoSmsState" style="margin-bottom:0"></p>
+      </div>
+
+      <div class="scard">
+        <h3>یادآوری نوبت در دو مرحله</h3>
+        <p class="hint">
+          برای هر نوبت، پیامک یادآوری در دو مرحله فرستاده می‌شود. تعداد روزهای قبل از تاریخ نوبت را برای هر مرحله تنظیم کن.
+        </p>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:8px">
+            <label>مرحلهٔ ۱: چند روز قبل؟</label>
+            <input class="input" id="apptSmsDays1" inputmode="numeric" placeholder="3">
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label>مرحلهٔ ۲: چند روز قبل؟</label>
+            <input class="input" id="apptSmsDays2" inputmode="numeric" placeholder="1">
+          </div>
+        </div>
+      </div>
+
+      <div class="scard">
+        <h3>داده‌ها</h3>
+        <p class="hint">
+          «دریافت پشتیبان» یک فایل پشتیبان می‌سازد که حساب کاربری و همهٔ بیماران را در خود دارد؛
+          آن فایل را در حافظهٔ گوشی نگه دار. اگر برنامه را پاک و دوباره نصب کنی، با زدن
+          «بازگردانی پشتیبان» و انتخاب همان فایل، همه‌چیز برمی‌گردد و دیگر نیازی به ثبت‌نام دوباره نیست.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost" id="exportBtn">دریافت پشتیبان</button>
+          <button class="btn ghost" id="importBtn">بازگردانی پشتیبان</button>
+          <button class="btn ghost" id="sampleBtn">دادهٔ نمونه</button>
+          <button class="btn ghost danger" id="resetBtn">پاک کردن همه</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json,text/plain" hidden>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-root" id="modalRoot">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="icon-btn" data-close>×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =====================================================================
+   دنتال ست — نسخهٔ وب
+   داده‌ها در localStorage همین مرورگر ذخیره می‌شوند.
+   ===================================================================== */
+
+/* ---------- ابزار تاریخ جلالی ---------- */
+/* ==JALALI-START== */
+const JAL_BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210,
+  1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+function jdiv(a, b) { return ~~(a / b); }
+function jmod(a, b) { return a - ~~(a / b) * b; }
+
+function jalCal(jy) {
+  const bl = JAL_BREAKS.length;
+  const gy = jy + 621;
+  let leapJ = -14;
+  let jp = JAL_BREAKS[0];
+  let jm = 0, jump = 0, n = 0, leap = 0, leapG = 0, march = 0;
+  for (let i = 1; i < bl; i += 1) {
+    jm = JAL_BREAKS[i];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + jdiv(jump, 33) * 8 + jdiv(jmod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + jdiv(n, 33) * 8 + jdiv(jmod(n, 33) + 3, 4);
+  if (jmod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  leapG = jdiv(gy, 4) - jdiv((jdiv(gy, 100) + 1) * 3, 4) - 150;
+  march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + jdiv(jump + 4, 33) * 33;
+  leap = jmod(jmod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap: leap, gy: gy, march: march };
+}
+
+function g2d(gy, gm, gd) {
+  let d = jdiv((gy + jdiv(gm - 8, 6) + 100100) * 1461, 4)
+    + jdiv(153 * jmod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  d = d - jdiv(jdiv(gy + 100100 + jdiv(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+
+function d2g(jdn) {
+  let j = 4 * jdn + 139361631;
+  j = j + jdiv(jdiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = jdiv(jmod(j, 1461), 4) * 5 + 308;
+  const gd = jdiv(jmod(i, 153), 5) + 1;
+  const gm = jmod(jdiv(i, 153), 12) + 1;
+  const gy = jdiv(j, 1461) - 100100 + jdiv(8 - gm, 6);
+  return { gy: gy, gm: gm, gd: gd };
+}
+
+function j2d(jy, jm, jd) {
+  const r = jalCal(jy);
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - jdiv(jm, 7) * (jm - 7) + jd - 1;
+}
+
+function d2j(jdn) {
+  const g = d2g(jdn);
+  let gy = g.gy;
+  let jy = gy - 621;
+  const r = jalCal(jy);
+  const jdn1f = g2d(gy, 3, r.march);
+  let k = jdn - jdn1f;
+  if (k >= 0) {
+    if (k <= 185) {
+      return { jy: jy, jm: 1 + jdiv(k, 31), jd: jmod(k, 31) + 1 };
+    }
+    k -= 186;
+  } else {
+    jy -= 1;
+    k += 179;
+    if (r.leap === 1) k += 1;
+  }
+  return { jy: jy, jm: 7 + jdiv(k, 30), jd: jmod(k, 30) + 1 };
+}
+
+function gToJ(gy, gm, gd) { return d2j(g2d(gy, gm, gd)); }
+function jToG(jy, jm, jd) { return d2g(j2d(jy, jm, jd)); }
+function jdnOf(d) { return j2d(d.jy, d.jm, d.jd); }
+
+function jMonthLen(jy, jm) {
+  if (jm <= 6) return 31;
+  if (jm <= 11) return 30;
+  return jalCal(jy).leap === 0 ? 30 : 29;
+}
+
+function addJalaliMonths(d, n) {
+  if (!n) return { jy: d.jy, jm: d.jm, jd: d.jd };
+  const g = jToG(d.jy, d.jm, d.jd);
+  const total = g.gy * 12 + (g.gm - 1) + n;
+  const gy = Math.floor(total / 12);
+  const gm = total - gy * 12 + 1;
+  const monthDays = new Date(gy, gm, 0).getDate();
+  return gToJ(gy, gm, Math.min(g.gd, monthDays));
+}
+
+function todayJ() {
+  const t = new Date();
+  return gToJ(t.getFullYear(), t.getMonth() + 1, t.getDate());
+}
+/* ==JALALI-END== */
+
+const J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+  "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+
+function fa(n) {
+  const s = typeof n === "number" ? String(n) : String(n);
+  return s.replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[Number(d)]; });
+}
+function jLabel(d) {
+  if (!d) return "—";
+  return fa(d.jd) + " " + J_MONTHS[d.jm - 1] + " " + fa(d.jy);
+}
+function jShort(d) { return fa(d.jy) + "/" + fa(String(d.jm).padStart(2, "0")) + "/" + fa(String(d.jd).padStart(2, "0")); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* ---------- ثابت‌ها ---------- */
+const STORE_KEY = "dentcheck.web.v1";
+const PLANS = {
+  standard: {
+    key: "standard", label: "دمو", role: "محدود", maxVehicles: 3,
+    sub: "۳ بیمار برای استفادهٔ آزمایشی",
+    desc: "نسخهٔ دمو: حداکثر ۳ بیمار و بی‌نهایت اقدام دندانپزشکی. برای استفادهٔ شخصی و آزمایش."
+  },
+  golden: {
+    key: "golden", label: "طلایی", role: "دندانپزشک", maxVehicles: Infinity,
+    sub: "بیمار نامحدود + امکانات کامل",
+    desc: "برای مطب و کلینیک: ثبت بی‌نهایت بیمار، اقدامات، تصویربرداری، نوبت و ارسال پیامک یادآوری."
+  }
+};
+
+const SERVICE_PRESETS = [
+  { type: "Examination", months: 6, km: 0 },
+  { type: "Scaling & Polishing", months: 6, km: 0 },
+  { type: "Filling (Restoration)", months: 12, km: 0 },
+  { type: "Root Canal Treatment", months: 12, km: 0 },
+  { type: "Crown", months: 24, km: 0 },
+  { type: "Extraction", months: 0, km: 0 },
+  { type: "Implant", months: 12, km: 0 },
+  { type: "Orthodontic Adjustment", months: 6, km: 0 },
+  { type: "Teeth Whitening", months: 12, km: 0 },
+  { type: "Radiograph (X-ray)", months: 0, km: 0 },
+  { type: "Repair", months: 12, km: 0 },
+  { type: "سایر", months: 0, km: 0 }
+];
+
+const DEFAULT_APPT_CONFIRM_TEMPLATE =
+  "{name} عزیز، سلام\n" +
+  "نوبت شما ثبت شد.\n" +
+  "علت: {reason}\n" +
+  "تاریخ: {date}\n" +
+  "ساعت: {time}\n" +
+  "منتظر حضور شما هستیم.\n" +
+  "{clinic}";
+
+const DEFAULT_APPT_TEMPLATE =
+  "{name} عزیز، سلام\n" +
+  "یادآوری نوبت دندانپزشکی\n" +
+  "علت: {reason}\n" +
+  "تاریخ: {date}\n" +
+  "ساعت: {time}\n" +
+  "برای هماهنگی با ما در تماس باشید.\n" +
+  "{clinic}";
+
+const DEFAULT_TEMPLATE =
+  "{name} عزیز، سلام\n" +
+  "یادآوری ویزیت دوره‌ای دندانپزشکی\n" +
+  "اقدام: {service}\n" +
+  "زمان سررسید: {due}\n" +
+  "برای هماهنگی وقت، با ما در تماس باشید.\n" +
+  "{clinic}";
+
+/* ---------- وضعیت ---------- */
+function defaultState() {
+  return {
+    plan: "standard",
+    shopName: "",
+    senderLine: "",
+    template: DEFAULT_TEMPLATE,
+    appointmentTemplate: DEFAULT_APPT_TEMPLATE,
+    apptConfirmTemplate: DEFAULT_APPT_CONFIRM_TEMPLATE,
+    cardNumber: "",
+    shaba: "",
+    serviceTypes: SERVICE_PRESETS.filter(function (p) { return p.type !== "سایر"; })
+      .map(function (p) { return { name: p.type, months: p.months, km: p.km }; }),
+    vehicles: [],
+    smsLog: [],
+    autoSms: false,
+    autoSmsDays: 3,
+    apptReminderDays1: 3,
+    apptReminderDays2: 1,
+    license: null
+  };
+}
+
+function dataKey() {
+  return currentUser ? STORE_KEY + "." + currentUser : null;
+}
+function loadState() {
+  const key = dataKey();
+  if (!key) return defaultState();
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return defaultState();
+    const s = JSON.parse(raw);
+    const st = Object.assign(defaultState(), s || {});
+    (st.vehicles || []).forEach(function (v) {
+      if (!Array.isArray(v.appointments)) v.appointments = [];
+      if (!Array.isArray(v.services)) v.services = [];
+    });
+    return st;
+  } catch (e) {
+    return defaultState();
+  }
+}
+function saveState() {
+  const key = dataKey();
+  if (!key) return;
+  try { localStorage.setItem(key, JSON.stringify(state)); }
+  catch (e) { toast("ذخیره‌سازی ناموفق بود."); }
+  pushBackup();
+  scheduleAutoSmsSync();
+}
+
+let currentUser = null;
+let state = defaultState();
+let activeTab = "vehicles";
+let reminderFilter = null;
+const FILTER_TEXT = { overdue: "سررسید شده", soon: "نزدیک سررسید" };
+
+// در نسخهٔ اندروید (APK) پل بومی ارسال پیامک وجود دارد
+const NATIVE_SMS = !!(window.AndroidSms && window.AndroidSms.isNative && window.AndroidSms.isNative());
+// در نسخهٔ اندروید، پشتیبان خودکار در حافظهٔ گوشی (پوشهٔ Downloads) هم ذخیره می‌شود
+const NATIVE_STORE = !!(window.AndroidSms && window.AndroidSms.hasStore && window.AndroidSms.hasStore());
+
+/* ---------- عناصر ---------- */
+const $ = function (id) { return document.getElementById(id); };
+const planBadge = $("planBadge");
+const brandSub = $("brandSub");
+const dueCount = $("dueCount");
+const vehicleList = $("vehicleList");
+const vehicleEmpty = $("vehicleEmpty");
+const statsEl = $("stats");
+const reminderList = $("reminderList");
+const searchInput = $("search");
+const showAll = $("showAll");
+const modalRoot = $("modalRoot");
+const modalTitle = $("modalTitle");
+const modalBody = $("modalBody");
+const modalFoot = $("modalFoot");
+const toastEl = $("toast");
+
+let toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+}
+
+function planInfo() {
+  if (state.plan === "golden" && !isGolden()) return PLANS.standard;
+  return PLANS[state.plan] || PLANS.standard;
+}
+
+/* ---------- فعالسازی نسخهٔ طلایی با کد (فروش دستی) ---------- */
+// همین کلید در ابزار codegen.html هم آمده؛ محرمانه بماند.
+const ACTIVATION_SECRET = "";
+
+function sha256Hex(str) {
+  function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+  const bytes = [];
+  const utf8 = unescape(encodeURIComponent(String(str)));
+  for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 4294967296);
+  const lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+    (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const w = new Array(64);
+
+  for (let off = 0; off < bytes.length; off += 64) {
+    for (let i = 0; i < 16; i++) {
+      w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+    }
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.map(function (x) { return (x >>> 0).toString(16).padStart(8, "0"); }).join("");
+}
+
+function normalizePhone(raw) {
+  let d = latinDigits(raw).replace(/\D/g, "");
+  if (d.indexOf("0098") === 0) d = d.slice(4);
+  else if (d.indexOf("98") === 0 && d.length === 12) d = d.slice(2);
+  if (d.length === 10 && d.charAt(0) === "9") d = "0" + d;
+  return d;
+}
+
+function activationCore(phone) {
+  return sha256Hex(ACTIVATION_SECRET + "|" + normalizePhone(phone) + "|golden-perpetual").slice(0, 12).toUpperCase();
+}
+function activationCode(phone) {
+  const c = activationCore(phone);
+  return "DS-" + c.slice(0, 4) + "-" + c.slice(4, 8) + "-" + c.slice(8, 12);
+}
+function normalizeCode(code) {
+  let s = String(code || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (s.length === 14 && s.slice(0, 2) === "DS") s = s.slice(2);
+  return s;
+}
+function verifyActivation(phone, code) {
+  const p = normalizePhone(phone);
+  const c = normalizeCode(code);
+  // در نسخهٔ اندروید بررسی در کد نیتیو انجام می‌شود (کلید داخل فایل HTML نیست)
+  const bridge = window.AndroidSms;
+  if (bridge && typeof bridge.verifyActivation === "function") {
+    try { return !!bridge.verifyActivation(p, c); } catch (e) {}
+  }
+  return c === activationCore(p);
+}
+function isGolden() {
+  const lic = state.license;
+  if (!lic || !lic.code || !currentUser) return false;
+  if (lic.phone !== currentUser) return false;
+  return verifyActivation(currentUser, lic.code);
+}
+function isGold() {
+  return state.plan === "golden" && isGolden();
+}
+
+/* ---------- پنجرهٔ وارد کردن کد فعال‌سازی ---------- */
+let activationFails = 0;
+function openActivation() {
+  if (!currentUser) return;
+  const active = isGolden();
+  const html =
+    '<p style="font-size:12.5px;color:var(--muted);line-height:2;margin:0 0 12px">' +
+      "کد فعال‌سازی به شمارهٔ <b style=\"color:var(--ink)\">" + esc(currentUser) + "</b> بسته است. " +
+      "اگر کد را برای شمارهٔ دیگری خریده‌ای، اول با همان شماره در اپ وارد شو." +
+    "</p>" +
+    (active
+      ? '<div class="sent-note" style="background:var(--green-soft);color:#0b6b3d">نسخهٔ طلایی این حساب فعال است (خرید دائمی).</div>'
+      : "") +
+    '<div class="field" style="margin-bottom:0"><label>کد فعال‌سازی</label>' +
+      '<input class="input" id="actCode" placeholder="CC-XXXX-XXXX-XXXX" autocomplete="off" ' +
+      'style="text-align:center;letter-spacing:2px;font-weight:700"></div>';
+
+  openModal("فعال‌سازی نسخهٔ طلایی", html,
+    '<button class="btn ghost" data-close>بستن</button>' +
+    '<button class="btn primary" id="actSubmit">فعال‌سازی</button>',
+    function () {
+      $("actCode").focus();
+      function submit() {
+        const val = $("actCode").value;
+        if (!String(val).trim()) { toast("کد را وارد کن."); return; }
+        if (verifyActivation(currentUser, val)) {
+          state.license = { phone: currentUser, code: normalizeCode(val), at: new Date().toISOString() };
+          state.plan = "golden";
+          activationFails = 0;
+          saveState();
+          closeModal();
+          renderAll();
+          toast("نسخهٔ طلایی فعال شد 🎉");
+        } else {
+          activationFails++;
+          if (activationFails >= 5) toast("کد نامعتبر است. شمارهٔ صاحب کد را چک کن یا با پشتیبانی تماس بگیر.");
+          else toast("کد نامعتبر است یا به این شماره تعلق ندارد.");
+        }
+      }
+      $("actSubmit").addEventListener("click", submit);
+      $("actCode").addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+    });
+}
+
+/* ---------- محاسبهٔ یادآوری‌ها ---------- */
+function statusOf(daysLeft, kmLeft) {
+  if ((daysLeft !== null && daysLeft < 0) || (kmLeft !== null && kmLeft <= 0)) return "overdue";
+  if ((daysLeft !== null && daysLeft <= 21) || (kmLeft !== null && kmLeft <= 500)) return "soon";
+  return "ok";
+}
+
+function vehicleReminders(v) {
+  const groups = {};
+  (v.services || []).forEach(function (s) {
+    if (!groups[s.type]) groups[s.type] = [];
+    groups[s.type].push(s);
+  });
+  const today = jdnOf(todayJ());
+  const out = [];
+  Object.keys(groups).forEach(function (type) {
+    const arr = groups[type].slice().sort(function (a, b) {
+      return (jdnOf(b.date) - jdnOf(a.date)) || ((b.km || 0) - (a.km || 0));
+    });
+    const last = arr[0];
+    const nextDate = last.months ? addJalaliMonths(last.date, last.months) : null;
+    const nextKm = last.kmInterval ? (last.km || 0) + last.kmInterval : null;
+    const daysLeft = nextDate ? (jdnOf(nextDate) - today) : null;
+    const kmLeft = (nextKm && v.km) ? (nextKm - v.km) : null;
+    out.push({
+      type: type,
+      last: last,
+      nextDate: nextDate,
+      nextKm: nextKm,
+      daysLeft: daysLeft,
+      kmLeft: kmLeft,
+      status: statusOf(daysLeft, kmLeft)
+    });
+  });
+  const order = { overdue: 0, soon: 1, ok: 2 };
+  out.sort(function (a, b) { return order[a.status] - order[b.status]; });
+  return out;
+}
+
+function worstStatus(reminders) {
+  let s = "ok";
+  reminders.forEach(function (r) {
+    if (r.status === "overdue") s = "overdue";
+    else if (r.status === "soon" && s !== "overdue") s = "soon";
+  });
+  return s;
+}
+
+const STATUS_TEXT = { overdue: "سررسید شده", soon: "نزدیک سررسید", ok: "اوکی" };
+
+function dueLine(r) {
+  const parts = [];
+  if (r.nextDate) parts.push(jLabel(r.nextDate));
+  return parts.join(" یا ") || "—";
+}
+function leftLine(r) {
+  const out = [];
+  if (r.daysLeft !== null) {
+    if (r.daysLeft < 0) out.push(fa(-r.daysLeft) + " روز گذشته");
+    else if (r.daysLeft === 0) out.push("همین امروز");
+    else out.push(fa(r.daysLeft) + " روز مانده");
+  }
+  return out.join(" · ");
+}
+
+function allDueItems() {
+  const items = [];
+  state.vehicles.forEach(function (v) {
+    vehicleReminders(v).forEach(function (r) { items.push({ v: v, r: r }); });
+  });
+  const order = { overdue: 0, soon: 1, ok: 2 };
+  items.sort(function (a, b) {
+    if (order[a.r.status] !== order[b.r.status]) return order[a.r.status] - order[b.r.status];
+    const da = a.r.daysLeft === null ? 9999 : a.r.daysLeft;
+    const db = b.r.daysLeft === null ? 9999 : b.r.daysLeft;
+    return da - db;
+  });
+  return items;
+}
+
+/* ---------- قالب تاریخ ---------- */
+function datePickerHTML(prefix, value) {
+  const v = value || todayJ();
+  const nowY = todayJ().jy;
+  let years = "";
+  for (let y = nowY - 8; y <= nowY + 1; y++) {
+    years += '<option value="' + y + '"' + (y === v.jy ? " selected" : "") + ">" + fa(y) + "</option>";
+  }
+  let months = "";
+  for (let m = 1; m <= 12; m++) {
+    months += '<option value="' + m + '"' + (m === v.jm ? " selected" : "") + ">" + J_MONTHS[m - 1] + "</option>";
+  }
+  let days = "";
+  for (let d = 1; d <= 31; d++) {
+    days += '<option value="' + d + '"' + (d === v.jd ? " selected" : "") + ">" + fa(d) + "</option>";
+  }
+  return '<div class="date-row" data-picker="' + prefix + '">' +
+    '<select data-k="d">' + days + "</select>" +
+    '<select data-k="m">' + months + "</select>" +
+    '<select data-k="y">' + years + "</select>" +
+    "</div>";
+}
+function readPicker(prefix) {
+  const box = document.querySelector('[data-picker="' + prefix + '"]');
+  if (!box) return todayJ();
+  const jy = Number(box.querySelector('[data-k="y"]').value);
+  const jm = Number(box.querySelector('[data-k="m"]').value);
+  const jdRaw = Number(box.querySelector('[data-k="d"]').value);
+  const jd = Math.min(jdRaw, jMonthLen(jy, jm));
+  return { jy: jy, jm: jm, jd: jd };
+}
+
+/* ---------- تقویم شمسی (انتخاب روز) ---------- */
+const jcalState = {};
+function jcalHTML(prefix, value) {
+  const v = value || todayJ();
+  jcalState[prefix] = { jy: v.jy, jm: v.jm, jd: v.jd };
+  return '<div class="jcal" data-jcal="' + prefix + '"></div>';
+}
+function jcalRender(prefix) {
+  const st = jcalState[prefix];
+  const box = document.querySelector('[data-jcal="' + prefix + '"]');
+  if (!st || !box) return;
+  const today = todayJ();
+  const first = jToG(st.jy, st.jm, 1);
+  const startCol = (new Date(first.gy, first.gm - 1, first.gd).getDay() + 1) % 7;
+  const len = jMonthLen(st.jy, st.jm);
+  let html = '<div class="jcal-head">' +
+    '<button type="button" class="jcal-nav" data-jcal-nav="-1" data-jcal-for="' + prefix + '" aria-label="ماه قبل">‹</button>' +
+    '<div class="jcal-title">' + J_MONTHS[st.jm - 1] + ' ' + fa(st.jy) + '</div>' +
+    '<button type="button" class="jcal-nav" data-jcal-nav="1" data-jcal-for="' + prefix + '" aria-label="ماه بعد">›</button>' +
+    '</div><div class="jcal-grid">';
+  ["ش", "ی", "د", "س", "چ", "پ", "ج"].forEach(function (w) { html += '<div class="wd">' + w + "</div>"; });
+  for (let i = 0; i < startCol; i++) html += '<div class="jcal-day empty"></div>';
+  for (let d = 1; d <= len; d++) {
+    const isSel = d === st.jd;
+    const isToday = st.jy === today.jy && st.jm === today.jm && d === today.jd;
+    html += '<button type="button" class="jcal-day' + (isSel ? " sel" : "") + (isToday ? " today" : "") +
+      '" data-jcal-day="' + d + '" data-jcal-for="' + prefix + '">' + fa(d) + "</button>";
+  }
+  html += '</div><div class="jcal-foot">' +
+    '<span class="datehint" data-jcal-label="' + prefix + '">انتخاب: ' + jLabel({ jy: st.jy, jm: st.jm, jd: st.jd }) + '</span>' +
+    '<button type="button" class="btn link sm" data-jcal-today="' + prefix + '" style="color:var(--blue);padding:2px 4px">امروز</button>' +
+    '</div>';
+  box.innerHTML = html;
+}
+function readJcal(prefix) {
+  const st = jcalState[prefix];
+  return st ? { jy: st.jy, jm: st.jm, jd: st.jd } : todayJ();
+}
+
+/* ---------- ساعت ۲۴ ساعته ---------- */
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function timeSelectHTML(prefix, value) {
+  let hh = 10, mm = 0;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
+  if (m) { hh = Math.max(0, Math.min(23, Number(m[1]))); mm = Math.max(0, Math.min(59, Number(m[2]))); }
+  mm = Math.round(mm / 5) * 5; if (mm > 55) mm = 55;
+  let hours = "";
+  for (let h = 0; h < 24; h++) {
+    hours += '<option value="' + pad2(h) + '"' + (h === hh ? " selected" : "") + ">" + fa(pad2(h)) + "</option>";
+  }
+  let mins = "";
+  for (let x = 0; x < 60; x += 5) {
+    mins += '<option value="' + pad2(x) + '"' + (x === mm ? " selected" : "") + ">" + fa(pad2(x)) + "</option>";
+  }
+  return '<div class="time-row" data-time="' + prefix + '">' +
+    '<select data-k="h">' + hours + '</select><span>:</span>' +
+    '<select data-k="m">' + mins + '</select></div>';
+}
+function readTime(prefix) {
+  const box = document.querySelector('[data-time="' + prefix + '"]');
+  if (!box) return "10:00";
+  return box.querySelector('[data-k="h"]').value + ":" + box.querySelector('[data-k="m"]').value;
+}
+
+/* ---------- مودال ---------- */
+function openModal(title, body, foot, onMount) {
+  modalTitle.textContent = title;
+  modalBody.innerHTML = body;
+  modalFoot.innerHTML = foot || "";
+  modalRoot.classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (typeof onMount === "function") onMount();
+}
+function closeModal() {
+  modalRoot.classList.remove("open");
+  document.body.style.overflow = "";
+  modalBody.innerHTML = "";
+  modalFoot.innerHTML = "";
+}
+modalRoot.addEventListener("click", function (e) {
+  if (e.target === modalRoot) closeModal();
+});
+document.addEventListener("click", function (e) {
+  if (e.target.closest("[data-close]")) closeModal();
+});
+
+/* ---------- پیامک ---------- */
+function buildMessage(v, r) {
+  const tpl = state.template || DEFAULT_TEMPLATE;
+  const dueParts = [];
+  if (r.nextDate) dueParts.push(jLabel(r.nextDate));
+  const due = dueParts.join(" یا ") || "—";
+  return tpl
+    .replace(/\{name\}/g, v.owner || "بیمار")
+    .replace(/\{car\}/g, v.model || "بیمار")
+    .replace(/\{plate\}/g, v.plate || "—")
+    .replace(/\{service\}/g, r.type)
+    .replace(/\{due\}/g, due)
+    .replace(/\{shop\}/g, state.shopName || "دنتال ست");
+}
+
+function moneyFmt(n) {
+  return fa(Number(n).toLocaleString("en-US")).replace(/,/g, "٫") + " تومان";
+}
+function groupDigits(s, g) {
+  return String(s || "").replace(/\D/g, "").replace(new RegExp("(\\d{" + g + "})(?=\\d)", "g"), "$1 ");
+}
+function cleanCard() { return String(state.cardNumber || "").replace(/\D/g, ""); }
+function cleanShaba() { return String(state.shaba || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); }
+
+// مشخصات مطب (تنظیمات) برای انتهای پیام‌های همگانی: فقط نام و شمارهٔ تماس
+function shopSignature() {
+  const lines = [state.shopName || "دنتال ست"];
+  if (state.senderLine) lines.push("تماس: " + state.senderLine);
+  return lines.join("\n");
+}
+
+function broadcastOutgoing(text) {
+  const body = String(text || "").trim();
+  const sig = shopSignature();
+  return body ? body + "\n\n" + sig : sig;
+}
+
+// همهٔ اقداماتی که در یک مراجعه با هم ثبت شده‌اند
+function serviceBatch(v, serviceId) {
+  const s = (v.services || []).find(function (x) { return x.id === serviceId; });
+  if (!s) return [];
+  if (!s.batchId) return [s];
+  return (v.services || []).filter(function (x) { return x.batchId === s.batchId; })
+    .sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); });
+}
+
+function buildInvoice(v, items) {
+  const list = (Array.isArray(items) ? items : [items]).filter(Boolean);
+  if (!list.length) return "";
+  const shop = state.shopName || "دنتال ست";
+  const lines = [];
+  lines.push("شرح اقدام — " + shop);
+  const smsName = v.owner || v.model || "بیمار";
+  lines.push("بیمار: " + smsName + (v.plate ? " | شمارهٔ پرونده: " + v.plate : ""));
+
+  // هر اقدام با همان قالب قبلی فاکتور درج می‌شود (اقدام، تاریخ، مبلغ، توضیح)
+  function serviceLines(s) {
+    const out = [];
+    out.push("اقدام: " + s.type);
+    out.push("تاریخ: " + jLabel(s.date));
+    out.push("مبلغ: " + (s.cost ? moneyFmt(s.cost) : "توافقی"));
+    if (s.note) out.push("توضیح: " + s.note);
+    return out;
+  }
+
+  // هر اقدام با همان ترتیب و قالب همیشگی، پشت سر هم
+  list.forEach(function (s) {
+    serviceLines(s).forEach(function (l) { lines.push(l); });
+  });
+
+  const card = cleanCard();
+  const shaba = cleanShaba();
+  // LRE/PDF تا در پیامک راست‌به‌چپ، ترتیب رقم‌ها جابه‌جا نشود
+  if (card) lines.push("شماره کارت: \u202A" + groupDigits(card, 4) + "\u202C");
+  if (shaba) lines.push("شبا: \u202A" + shaba + "\u202C");
+  const line = state.senderLine ? "تماس: " + state.senderLine : "";
+  if (line) lines.push(line);
+
+  // جمع کل، آخرین خط پیامک: مجموع مبلغ‌های درج‌شده
+  if (list.length > 1) {
+    const total = list.reduce(function (a, s) { return a + (Number(s.cost) || 0); }, 0);
+    lines.push("جمع کل: " + (total > 0 ? moneyFmt(total) : "توافقی"));
+  }
+  return lines.join("\n");
+}
+
+function smsHref(phone, body) {
+  const clean = String(phone || "").replace(/[^0-9+]/g, "");
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  return "sms:" + clean + (isIOS ? "&" : "?") + "body=" + encodeURIComponent(body);
+}
+
+function openCompose(opts) {
+  const html =
+    '<div class="field"><label>ارسال به</label>' +
+      '<input class="input" id="smsPhone" value="' + esc(opts.phone) + '" inputmode="tel"></div>' +
+    '<div class="field" style="margin-bottom:0"><label>متن پیامک (قابل ویرایش)</label>' +
+      '<textarea id="smsBody" style="min-height:180px">' + esc(opts.body) + "</textarea></div>" +
+    '<div class="sent-note">' + (NATIVE_SMS
+      ? "این پیامک مستقیماً از خط همین گوشی ارسال می‌شود و لازم نیست پیام‌رسان را باز کنی."
+      : "این پیامک از سیم‌کارت گوشی خودت ارسال می‌شود؛ دکمهٔ «باز کردن پیام‌رسان» گوشی را باز می‌کند و تو فقط ارسال را می‌زنی.") + "</div>";
+
+  openModal(opts.title, html,
+    '<button class="btn ghost" id="copySms">کپی متن</button>' +
+    '<button class="btn primary" id="sendSms">' + (NATIVE_SMS ? "ارسال پیامک" : "باز کردن پیام‌رسان") + "</button>",
+    function () {
+      $("sendSms").addEventListener("click", function () {
+        const phone = $("smsPhone").value.trim();
+        const msg = $("smsBody").value;
+        if (!phone) { toast("شماره را وارد کن."); return; }
+        state.smsLog.unshift({
+          id: uid(), vehicleId: opts.vehicleId || "", phone: phone, type: opts.logType || "پیامک",
+          at: new Date().toISOString(), body: msg
+        });
+        state.smsLog = state.smsLog.slice(0, 300);
+        saveState();
+        if (NATIVE_SMS) {
+          let res = "error";
+          try { res = String(window.AndroidSms.send(phone, msg)); } catch (err) { res = "error"; }
+          if (res === "ok") { closeModal(); toast("پیامک ارسال شد."); }
+          else if (res === "permission") { toast("اجازهٔ ارسال پیامک داده نشده؛ در تنظیمات گوشی اجازه بده."); }
+          else { toast("ارسال نشد؛ پیام‌رسان را باز می‌کنم."); window.location.href = smsHref(phone, msg); }
+        } else {
+          window.location.href = smsHref(phone, msg);
+          toast("پیامک آماده شد؛ در پیام‌رسان گوشی ارسال را بزن.");
+        }
+      });
+      $("copySms").addEventListener("click", function () {
+        const msg = $("smsBody").value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () { toast("متن کپی شد."); },
+            function () { toast("کپی نشد؛ متن را دستی انتخاب کن."); });
+        } else { toast("مرورگر از کپی خودکار پشتیبانی نمی‌کند."); }
+      });
+    });
+}
+
+function openSmsModal(vehicleId, type) {
+  const v = state.vehicles.find(function (x) { return x.id === vehicleId; });
+  if (!v) return;
+  const r = vehicleReminders(v).find(function (x) { return x.type === type; });
+  if (!r) return;
+  if (!v.phone) { toast("برای این بیمار شمارهٔ تماس ثبت نشده."); return; }
+  openCompose({
+    title: "پیامک یادآوری — " + r.type,
+    phone: v.phone,
+    body: buildMessage(v, r),
+    vehicleId: v.id,
+    logType: r.type
+  });
+}
+
+function openInvoiceModal(vehicleId, serviceId) {
+  const v = state.vehicles.find(function (x) { return x.id === vehicleId; });
+  if (!v) return;
+  const items = serviceBatch(v, serviceId);
+  if (!items.length) return;
+  if (!v.phone) { toast("برای این بیمار شمارهٔ تماس ثبت نشده."); return; }
+  if (!cleanCard() && !cleanShaba()) {
+    toast("شمارهٔ کارت/شبا در تنظیمات خالی است؛ فاکتور بدون آن ارسال می‌شود.");
+  }
+  openCompose({
+    title: items.length > 1 ? "فاکتور — " + fa(items.length) + " اقدام" : "فاکتور — " + items[0].type,
+    phone: v.phone,
+    body: buildInvoice(v, items),
+    vehicleId: v.id,
+    logType: "فاکتور: " + items.map(function (s) { return s.type; }).join(" + ")
+  });
+}
+
+/* ---------- عملیات بیمار ---------- */
+function openVehicleForm(editId) {
+  const editing = editId ? state.vehicles.find(function (x) { return x.id === editId; }) : null;
+  const p = planInfo();
+  if (!editing && state.vehicles.length >= p.maxVehicles) {
+    openModal("محدودیت نسخهٔ استاندارد",
+      '<p style="font-size:13.5px;line-height:2;margin:0">' +
+      "در نسخهٔ <b>دمو</b> هر کاربر می‌تواند <b>۳ بیمار</b> ثبت کند و همین حالا همه ثبت شده‌اند.<br>" +
+      "اگر دندانپزشک هستی و می‌خواهی بیماران را نامحدود ثبت کنی، از تنظیمات نسخهٔ برنامه را به <b>طلایی</b> تغییر بده." +
+      "</p>",
+      '<button class="btn ghost" data-close>بستن</button>' +
+      '<button class="btn primary" id="goGolden">فعال‌سازی نسخهٔ طلایی</button>',
+      function () {
+        $("goGolden").addEventListener("click", function () { closeModal(); openActivation(); });
+      });
+    return;
+  }
+
+  const showContact = true;
+  const cur = editing || { model: "", plate: "", km: 0, owner: "", phone: "", age: "", gender: "", notes: "" };
+
+  let body =
+    '<div class="field"><label>نام بیمار</label>' +
+      '<input class="input" id="fModel" placeholder="نام و نام خانوادگی بیمار" value="' + esc(cur.model) + '"></div>' +
+    '<div class="grid-2">' +
+      '<div class="field"><label>شمارهٔ پرونده</label><input class="input" id="fPlate" placeholder="مثلاً: ۱۰۲۴" value="' + esc(cur.plate) + '"></div>' +
+      '<div class="field"><label>سن</label><input class="input" id="fAge" inputmode="numeric" placeholder="مثلاً: ۳۲" value="' + esc(cur.age || "") + '"></div>' +
+    "</div>" +
+    '<div class="grid-2">' +
+      '<div class="field"><label>جنسیت</label><select class="input" id="fGender">' +
+        '<option value=""' + (!cur.gender ? " selected" : "") + '>—</option>' +
+        '<option value="مرد"' + (cur.gender === "مرد" ? " selected" : "") + '>مرد</option>' +
+        '<option value="زن"' + (cur.gender === "زن" ? " selected" : "") + '>زن</option>' +
+      '</select></div>' +
+      '<div class="field"><label>یادداشت</label><input class="input" id="fNotes" placeholder="آلرژی، بیماری زمینه‌ای..." value="' + esc(cur.notes || "") + '"></div>' +
+    "</div>";
+
+  if (showContact) {
+    body +=
+      '<div class="grid-2">' +
+        '<div class="field"><label>شمارهٔ تماس</label><input class="input" id="fPhone" inputmode="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" value="' + esc(cur.phone) + '"></div>' +
+        '<div class="field"><label>نام برای پیامک</label><input class="input" id="fOwner" placeholder="نام بیمار" value="' + esc(cur.owner || cur.model) + '"></div>' +
+      "</div>";
+  }
+
+  openModal(editing ? "ویرایش بیمار" : "افزودن بیمار", body,
+    '<button class="btn ghost" data-close>انصراف</button>' +
+    '<button class="btn primary" id="saveVehicle">ذخیره</button>',
+    function () {
+      $("fModel").focus();
+      $("saveVehicle").addEventListener("click", function () {
+        const model = $("fModel").value.trim();
+        if (!model) { toast("نام بیمار را وارد کن."); return; }
+        const plate = $("fPlate").value.trim();
+        const age = $("fAge").value.trim();
+        const gender = $("fGender").value;
+        const notes = $("fNotes").value.trim();
+        const owner = showContact ? ($("fOwner").value.trim() || model) : (editing ? editing.owner : model);
+        const phone = showContact ? $("fPhone").value.trim() : (editing ? editing.phone : "");
+
+        if (editing) {
+          editing.model = model;
+          editing.plate = plate;
+          editing.owner = owner;
+          editing.phone = phone;
+          editing.age = age;
+          editing.gender = gender;
+          editing.notes = notes;
+          saveState(); closeModal(); renderAll(); toast("بیمار ویرایش شد.");
+        } else {
+          state.vehicles.push({
+            id: uid(), model: model, plate: plate, owner: owner, phone: phone,
+            age: age, gender: gender, notes: notes, km: 0, services: [], appointments: [], createdAt: new Date().toISOString()
+          });
+          saveState(); closeModal(); renderAll(); toast("بیمار ثبت شد.");
+        }
+      });
+    });
+}
+
+function openVehicleDetail(id) {
+  const v = state.vehicles.find(function (x) { return x.id === id; });
+  if (!v) return;
+  const rems = vehicleReminders(v);
+
+  let remHtml = '<div style="font-size:12px;color:var(--muted);margin-bottom:6px">وضعیت اقدامات دوره‌ای — برای دیدن جزئیات روی هر اقدام بزن</div>';
+  if (!rems.length) {
+    remHtml += '<div class="next">هنوز اقدامی ثبت نشده. با دکمهٔ «ثبت اقدام» اولین کار را اضافه کن.</div>';
+  } else {
+    rems.forEach(function (r) {
+      remHtml +=
+        '<div class="rem ' + r.status + '" style="margin-bottom:7px">' +
+          '<div style="flex:1;cursor:pointer" data-act="service" data-vid="' + v.id + '" data-type="' + esc(r.type) + '">' +
+            '<div class="rem-title">' + esc(r.type) +
+              ' <span class="pill ' + r.status + '" style="font-size:10px;padding:3px 7px">' + STATUS_TEXT[r.status] + "</span></div>" +
+            '<div class="rem-due">سررسید: <em>' + dueLine(r) + "</em>" +
+              (leftLine(r) ? " · " + leftLine(r) : "") + "</div>" +
+          "</div>" +
+          (v.phone ? '<button class="btn ' + (r.status === "ok" ? "ghost" : "primary") + ' sm" data-act="sms" data-vid="' + v.id + '" data-type="' + esc(r.type) + '">پیامک</button>' : "") +
+        "</div>";
+    });
+  }
+
+  const body =
+    '<div class="card" style="border:0;padding:0 0 12px">' +
+      '<div class="card-head"><div><div class="car-title">🦷 ' + esc(v.model) + "</div>" +
+        '<div class="car-plate">' + esc(v.plate ? ("پرونده " + v.plate) : "بدون پرونده") + "</div></div>" +
+        '<span class="pill ' + worstStatus(rems) + '">' + STATUS_TEXT[worstStatus(rems)] + "</span></div>" +
+      '<div class="meta">' +
+        "<span>👤 " + esc(v.owner || "—") + "</span><span>📞 " + esc(v.phone || "—") + "</span>" +
+        (v.age ? "<span>سن: " + fa(v.age) + "</span>" : "") +
+        (v.gender ? "<span>" + esc(v.gender) + "</span>" : "") +
+        (v.notes ? "<span>📝 " + esc(v.notes) + "</span>" : "") +
+      "</div>" +
+    "</div>" +
+    remHtml +
+    '<div style="margin-top:14px"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">نوبت‌ها</div>' +
+      ((v.appointments || []).length
+        ? (v.appointments || []).map(function (a) {
+            return '<div class="rem ok" style="margin-bottom:7px">' +
+              '<div style="flex:1">' +
+                '<div class="rem-title">' + esc(a.reason || "نوبت") + '</div>' +
+                '<div class="rem-due">تاریخ: <em>' + jLabel(a.date) + '</em>' + (a.time ? ' · ساعت ' + esc(fa(a.time)) : '') + '</div>' +
+                (a.note ? '<div class="rem-sub">' + esc(a.note) + '</div>' : '') +
+              '</div>' +
+              (v.phone ? '<button class="btn ghost sm" data-act="apptSms1" data-vid="' + v.id + '" data-aid="' + a.id + '">پیامک ' + fa(state.apptReminderDays1 || 3) + ' روز قبل</button>' : '') +
+              (v.phone ? '<button class="btn ghost sm" data-act="apptSms2" data-vid="' + v.id + '" data-aid="' + a.id + '">پیامک ' + fa(state.apptReminderDays2 || 1) + ' روز قبل</button>' : '') +
+              '<button class="btn link sm danger" data-act="delAppt" data-vid="' + v.id + '" data-aid="' + a.id + '">حذف</button>' +
+            '</div>';
+          }).join('')
+        : '<div class="next">هنوز نوبتی ثبت نشده.</div>') +
+    '</div>';
+
+  openModal("جزئیات بیمار", body,
+    '<button class="btn ghost" id="detailEdit">ویرایش</button>' +
+    '<button class="btn soft" id="detailAppt">ثبت نوبت</button>' +
+    '<button class="btn primary" id="detailAdd">ثبت اقدام</button>',
+    function () {
+      $("detailAdd").addEventListener("click", function () { openServiceForm(v.id); });
+      $("detailAppt").addEventListener("click", function () { openAppointmentForm(v.id); });
+      $("detailEdit").addEventListener("click", function () { openVehicleForm(v.id); });
+    });
+}
+
+function openServiceDetail(vehicleId, type) {
+  const v = state.vehicles.find(function (x) { return x.id === vehicleId; });
+  if (!v) return;
+  const r = vehicleReminders(v).find(function (x) { return x.type === type; });
+  const recs = (v.services || []).filter(function (s) { return s.type === type; })
+    .sort(function (a, b) { return jdnOf(b.date) - jdnOf(a.date) || ((b.km || 0) - (a.km || 0)); });
+  const last = recs[0];
+  if (!r || !last) return;
+  const batch = serviceBatch(v, last.id);
+  const hasBatch = batch.length > 1;
+
+  function row(k, val) {
+    return '<div class="kv-row"><span>' + k + "</span><span>" + val + "</span></div>";
+  }
+  function money(n) {
+    return fa(Number(n).toLocaleString("en-US")).replace(/,/g, "٫") + " تومان";
+  }
+
+  let html = '<div class="kv">' +
+    row("وضعیت", '<span class="pill ' + r.status + '">' + STATUS_TEXT[r.status] + "</span>") +
+    row("بیمار", esc(v.model) + (v.plate ? " · " + esc(v.plate) : "")) +
+    row("تاریخ انجام", jLabel(last.date)) +
+    (last.cost ? row("هزینه", money(last.cost)) : "") +
+    (last.months ? row("تکرار زمانی", "هر " + fa(last.months) + " ماه") : "") +
+    row("سررسید بعدی", dueLine(r)) +
+    (leftLine(r) ? row("زمان باقی‌مانده", leftLine(r)) : "") +
+    "</div>" +
+    (last.note ? '<div class="kv-note" style="margin-bottom:12px">📝 ' + esc(last.note) + "</div>" : "") +
+    ((last.imagingLink || last.imagingData) ? '<div class="kv-note" style="margin-bottom:12px">🖼️ تصویربرداری: ' +
+      (last.imagingLink ? '<a href="' + esc(last.imagingLink) + '" target="_blank" rel="noopener">لینک</a>' : '') +
+      (last.imagingData ? ' <a href="' + last.imagingData + '" target="_blank" rel="noopener" download="' + esc(last.imagingName || "image") + '">فایل</a>' + (last.imagingName ? " (" + esc(last.imagingName) + ")" : "") : '') +
+      "</div>" : "") +
+    (hasBatch
+      ? '<div class="kv-note" style="margin-bottom:12px">🧾 این مراجعه شامل ' + fa(batch.length) + " اقدام است: " +
+        batch.map(function (s) { return esc(s.type); }).join(" · ") + "</div>"
+      : "") +
+    (v.phone
+      ? '<button class="btn soft block" id="svcInvoice">📩 ارسال فاکتور برای بیمار' +
+        (hasBatch ? " (همهٔ " + fa(batch.length) + " اقدام)" : "") + "</button>"
+      : "");
+
+  if (recs.length > 1) {
+    html += '<h2 style="margin:16px 0 8px;font-size:13.5px">سابقهٔ همین اقدام</h2>' +
+      '<ul class="timeline">' + recs.slice(1).map(function (s) {
+        const bits = [jLabel(s.date)];
+        if (s.cost) bits.push(money(s.cost));
+        return '<li class="tl-item"><div class="tl-title">' + esc(s.type) + "</div>" +
+          '<div class="tl-meta">' + bits.join(" · ") + "</div>" +
+          (s.note ? '<div class="tl-note">' + esc(s.note) + "</div>" : "") +
+          '<button class="btn link sm danger" data-sid="' + s.id + '" style="padding:2px 0">حذف این اقدام</button>' +
+          "</li>";
+      }).join("") + "</ul>";
+  }
+
+  openModal(type, html,
+    '<button class="btn ghost danger" id="svcDel">حذف اقدام</button>' +
+    '<button class="btn primary" id="svcAdd">ثبت اقدام</button>',
+    function () {
+      $("svcAdd").addEventListener("click", function () { openServiceForm(v.id); });
+      const inv = $("svcInvoice");
+      if (inv) inv.addEventListener("click", function () { openInvoiceModal(v.id, last.id); });
+
+      function removeService(sid) {
+        v.services = (v.services || []).filter(function (x) { return x.id !== sid; });
+        saveState();
+        closeModal();
+        renderAll();
+        toast("اقدام حذف شد.");
+      }
+      $("svcDel").addEventListener("click", function () {
+        if (!window.confirm("اقدام «" + last.type + "» از این بیمار حذف شود؟")) return;
+        removeService(last.id);
+      });
+      Array.prototype.forEach.call(
+        document.querySelectorAll("#modalBody [data-sid]"),
+        function (b) {
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (!window.confirm("این اقدام از سابقه حذف شود؟")) return;
+            removeService(b.getAttribute("data-sid"));
+          });
+        }
+      );
+    });
+}
+
+function openServiceForm(vehicleId) {
+  const v = state.vehicles.find(function (x) { return x.id === vehicleId; });
+  if (!v) return;
+  const types = (state.serviceTypes || []).slice();
+  const options = '<option value="">— انتخاب عنوان —</option>' +
+    types.map(function (p, i) {
+      return '<option value="' + i + '">' + esc(p.name) + "</option>";
+    }).join("") + '<option value="custom">سایر (نام دلخواه)</option>';
+
+  const body =
+    '<div id="svcStaged" hidden style="margin-bottom:12px"></div>' +
+    '<div class="field"><label>نوع اقدام / کار انجام‌شده</label>' +
+      '<select id="sType">' + options + "</select></div>" +
+    '<div class="field" id="customWrap" hidden><label>نام کار</label>' +
+      '<input class="input" id="sCustom" placeholder="مثلاً: جرم‌گیری"></div>' +
+    '<div class="field"><label>تاریخ انجام</label>' + datePickerHTML("s-date", todayJ()) +
+      '<div class="datehint">روز / ماه / سال (شمسی)</div></div>' +
+    '<div class="grid-2">' +
+      '<div class="field"><label>هزینه (تومان، اختیاری)</label><input class="input" id="sCost" inputmode="numeric" placeholder="۴۵۰۰۰۰"></div>' +
+    "</div>" +
+    '<div class="grid-2">' +
+      '<div class="field"><label>تکرار هر چند ماه</label><input class="input" id="sMonths" inputmode="numeric"></div>' +
+    "</div>" +
+    '<div class="field"><label>یادداشت (اختیاری)</label>' +
+      '<textarea id="sNote" style="min-height:70px" placeholder="یادداشت بالینی، مواد مصرفی، توصیه…"></textarea></div>' +
+    '<div class="field"><label>لینک تصویربرداری (اختیاری)</label>' +
+      '<input class="input" id="sImgLink" placeholder="https://..." value=""></div>' +
+    '<div class="field"><label>فایل تصویربرداری (اختیاری)</label>' +
+      '<input type="file" class="input" id="sImgFile" accept="image/*,application/pdf">' +
+      '<div id="imgPreview" style="margin-top:6px;font-size:12px;color:var(--muted)"></div></div>' +
+    '<button class="btn soft block" id="svcMore">➕ افزودن اقدام دیگر به همین مراجعه</button>' +
+    '<div class="datehint" style="text-align:center;margin-top:8px">اگر در یک مراجعه چند کار انجام شده (مثلاً جرم‌گیری و پر کردن دندان)، هر کدام را جدا اضافه کن؛ سابقه و یادآوری هر اقدام مستقل است و فاکتور همه با هم فرستاده می‌شود.</div>';
+
+  openModal("ثبت اقدام — " + v.model, body,
+    '<button class="btn ghost" data-close>انصراف</button>' +
+    '<button class="btn primary" id="saveService">ذخیره</button>',
+    function () {
+      const draft = [];
+      const sel = $("sType");
+      const monthsEl = $("sMonths");
+
+      function applyPreset() {
+        if (!sel.value || sel.value === "custom") {
+          $("customWrap").hidden = sel.value !== "custom";
+          monthsEl.value = "";
+            return;
+        }
+        const p = types[Number(sel.value)] || { months: 0, km: 0 };
+        $("customWrap").hidden = true;
+        monthsEl.value = p.months ? p.months : "";
+      }
+      sel.addEventListener("change", function () { applyPreset(); updateSaveLabel(); });
+      const imgFile = $("sImgFile");
+      if (imgFile) imgFile.addEventListener("change", function (e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f) { window.__svcImgData = ""; window.__svcImgName = ""; $("imgPreview").textContent = ""; return; }
+        if (f.size > 2 * 1024 * 1024) { toast("حجم فایل باید کمتر از ۲ مگابایت باشد."); imgFile.value = ""; return; }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          window.__svcImgData = ev.target.result;
+          window.__svcImgName = f.name;
+          $("imgPreview").textContent = "انتخاب شد: " + f.name;
+        };
+        reader.readAsDataURL(f);
+      });
+      $("sCustom").addEventListener("input", updateSaveLabel);
+
+      function resetForm() {
+        sel.value = "";
+        $("sCustom").value = "";
+        $("customWrap").hidden = true;
+        $("sCost").value = "";
+        $("sNote").value = "";
+        monthsEl.value = "";
+        updateSaveLabel();
+      }
+
+      function formFilled() {
+        return sel.value !== "" || $("sCustom").value.trim() !== "";
+      }
+      function updateSaveLabel() {
+        const n = draft.length + (formFilled() ? 1 : 0);
+        $("saveService").textContent = n > 1 ? "ذخیرهٔ " + fa(n) + " اقدام" : "ذخیره";
+      }
+
+      function renderStaged() {
+        const box = $("svcStaged");
+        if (!draft.length) { box.hidden = true; box.innerHTML = ""; updateSaveLabel(); return; }
+        box.hidden = false;
+        box.innerHTML = '<div class="datehint" style="margin-bottom:6px">' + fa(draft.length) +
+          " اقدام آمادهٔ ذخیره برای این مراجعه:</div>" +
+          draft.map(function (s, i) {
+            const bits = [jLabel(s.date)];
+            if (s.cost) bits.push(moneyFmt(s.cost));
+            return '<div class="rem ok" style="margin-bottom:6px">' +
+              '<div style="flex:1"><div class="rem-title">' + fa(i + 1) + ". " + esc(s.type) + "</div>" +
+                '<div class="rem-due">' + bits.join(" · ") + (s.note ? " · " + esc(s.note) : "") + "</div></div>" +
+              '<button class="btn link sm danger" data-unstage="' + i + '" style="padding:2px 0">حذف</button>' +
+              "</div>";
+          }).join("");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-unstage]"), function (b) {
+          b.addEventListener("click", function () {
+            draft.splice(Number(b.getAttribute("data-unstage")), 1);
+            renderStaged();
+          });
+        });
+        updateSaveLabel();
+      }
+
+      function collect() {
+        let type;
+        if (sel.value === "custom") {
+          type = $("sCustom").value.trim();
+          if (!type) { toast("نام کار را وارد کن."); return null; }
+        } else if (!sel.value) {
+          toast("عنوان اقدام را انتخاب کن.");
+          return null;
+        } else {
+          const picked = types[Number(sel.value)];
+          if (!picked) { toast("عنوان اقدام را انتخاب کن."); return null; }
+          type = picked.name;
+        }
+        if (draft.some(function (x) { return x.type === type; })) {
+          toast("«" + type + "» قبلاً در همین مراجعه اضافه شده است.");
+          return null;
+        }
+        return {
+          id: uid(), type: type, date: readPicker("s-date"),
+          km: 0,
+          cost: Number(latinDigits($("sCost").value).replace(/[^0-9]/g, "")) || 0,
+          months: Number(latinDigits(monthsEl.value).replace(/[^0-9]/g, "")) || 0,
+          kmInterval: 0,
+          note: $("sNote").value.trim(),
+          imagingLink: $("sImgLink").value.trim(),
+          imagingData: (window.__svcImgData || ""),
+          imagingName: (window.__svcImgName || "")
+        };
+      }
+
+      $("svcMore").addEventListener("click", function () {
+        const item = collect();
+        if (!item) return;
+        draft.push(item);
+        resetForm();
+        renderStaged();
+        toast("به لیست این مراجعه اضافه شد؛ اقدام بعدی را انتخاب کن.");
+        sel.focus();
+      });
+
+      $("saveService").addEventListener("click", function () {
+        // اگر فرم فعلی هم پر شده باشد، همان هم ذخیره می‌شود
+        if (formFilled()) {
+          const item = collect();
+          if (!item) return;
+          draft.push(item);
+        }
+        if (!draft.length) { toast("عنوان اقدام را انتخاب کن."); return; }
+        if (state.plan === "standard" && (v.services.length + draft.length) > 3) {
+          toast("در نسخهٔ دمو حداکثر ۳ اقدام برای هر بیمار مجاز است."); return;
+        }
+
+        const batchId = draft.length > 1 ? uid() : "";
+        draft.forEach(function (s, i) {
+          s.batchId = batchId;
+          s.seq = i + 1;
+          v.services.push(s);
+          if (s.km > v.km) v.km = s.km;
+        });
+        const lastId = draft[draft.length - 1].id;
+        const savedCount = draft.length;
+        saveState();
+        closeModal();
+        renderAll();
+        toast(savedCount > 1 ? fa(savedCount) + " اقدام جداگانه ثبت شد." : "اقدام ثبت شد.");
+        // در نسخهٔ طلایی، بلافاصله مرحلهٔ ارسال فاکتور باز می‌شود (همهٔ اقدامات همین مراجعه)
+        if (v.phone) {
+          openInvoiceModal(v.id, lastId);
+        }
+      });
+    });
+}
+
+
+function openAppointmentForm(vehicleId) {
+  const v = state.vehicles.find(function (x) { return x.id === vehicleId; });
+  if (!v) return;
+  const body =
+    '<div class="field"><label>علت نوبت</label>' +
+      '<input class="input" id="aReason" placeholder="مثلاً: معاینه، جرم‌گیری، روکش..." value=""></div>' +
+    '<div class="field"><label>تاریخ نوبت (تقویم شمسی)</label>' + jcalHTML("a-date", todayJ()) + '</div>' +
+    '<div class="grid-2">' +
+      '<div class="field"><label>ساعت (۲۴ ساعته)</label>' + timeSelectHTML("a-time", "10:00") +
+        '<div class="datehint">ساعت : دقیقه</div></div>' +
+      '<div class="field"><label>یادداشت (اختیاری)</label><input class="input" id="aNote" placeholder="..." value=""></div>' +
+    '</div>';
+
+  openModal("ثبت نوبت — " + v.model, body,
+    '<button class="btn ghost" data-close>انصراف</button>' +
+    '<button class="btn primary" id="saveAppt">ثبت نوبت و پیامک</button>',
+    function () {
+      jcalRender("a-date");
+      $("aReason").focus();
+      $("saveAppt").addEventListener("click", function () {
+        const reason = $("aReason").value.trim() || "نوبت";
+        const date = readJcal("a-date");
+        const time = readTime("a-time");
+        const note = $("aNote").value.trim();
+        if (!v.appointments) v.appointments = [];
+        const appt = { id: uid(), reason: reason, date: date, time: time, note: note, createdAt: new Date().toISOString() };
+        v.appointments.push(appt);
+        v.appointments.sort(function (a, b) { return jdnOf(a.date) - jdnOf(b.date); });
+        saveState(); closeModal(); renderAll();
+        if (!String(v.phone || "").trim()) {
+          toast("نوبت ثبت شد؛ برای این بیمار شمارهٔ تماس ثبت نشده تا پیامک برود.");
+          return;
+        }
+        sendApptSms(v, appt, "confirm");
+      });
+    });
+}
+
+/* ---------- متن و ارسال پیامک نوبت ---------- */
+function apptDaysValue(raw, def) {
+  const n = Number(latinDigits(String(raw == null ? def : raw)).replace(/[^0-9]/g, ""));
+  if (!isFinite(n) || n < 0) return def;
+  return Math.min(60, n);
+}
+function apptText(v, a, kind) {
+  const tpl = kind === "confirm"
+    ? (state.apptConfirmTemplate || DEFAULT_APPT_CONFIRM_TEMPLATE)
+    : (state.appointmentTemplate || DEFAULT_APPT_TEMPLATE);
+  const clinic = state.shopName || "دنتال ست";
+  const vars = {
+    name: v.owner || v.model || "بیمار",
+    reason: a.reason || "نوبت",
+    date: jLabel(a.date),
+    time: a.time ? fa(a.time) : "—",
+    clinic: clinic,
+    shop: clinic
+  };
+  return String(tpl).replace(/\{(name|reason|date|time|clinic|shop)\}/g, function (m, k) {
+    return vars[k] != null ? vars[k] : m;
+  });
+}
+function sendApptSms(v, a, kind) {
+  const phone = String(v.phone || "").trim();
+  if (!phone) return false;
+  const msg = apptText(v, a, kind);
+  const logType = kind === "confirm" ? "پیامک ثبت نوبت" : "پیامک یادآوری نوبت";
+  if (NATIVE_SMS && window.AndroidSms && window.AndroidSms.send) {
+    state.smsLog.unshift({ id: uid(), vehicleId: v.id, phone: phone, type: logType, at: new Date().toISOString(), body: msg });
+    state.smsLog = state.smsLog.slice(0, 300);
+    saveState();
+    let res = "error";
+    try { res = String(window.AndroidSms.send(phone, msg)); } catch (e) { res = "error"; }
+    if (res === "ok") { toast(kind === "confirm" ? "نوبت ثبت شد و پیامک ارسال شد." : "پیامک یادآوری ارسال شد."); return true; }
+    if (res === "permission") { toast("اجازهٔ ارسال پیامک داده نشده؛ در تنظیمات گوشی اجازه بده."); return false; }
+    toast("پیامک ارسال نشد؛ پیام‌رسان را باز می‌کنم.");
+    window.location.href = smsHref(phone, msg);
+    return false;
+  }
+  openCompose({
+    title: (kind === "confirm" ? "پیامک ثبت نوبت — " : "پیامک یادآوری نوبت — ") + (v.owner || v.model),
+    phone: v.phone,
+    body: msg,
+    vehicleId: v.id,
+    logType: logType
+  });
+  return true;
+}
+
+/* ---------- رندر ---------- */
+function renderBadge() {
+  const p = planInfo();
+  planBadge.textContent = "نسخهٔ " + p.label;
+  planBadge.classList.toggle("gold", isGold());
+  brandSub.textContent = state.shopName
+    ? state.shopName + " · " + p.role
+    : "دستیار دندانپزشک · یادآور نوبت";
+}
+
+function renderStats(items) {
+  const overdue = items.filter(function (x) { return x.r.status === "overdue"; }).length;
+  const soon = items.filter(function (x) { return x.r.status === "soon"; }).length;
+  statsEl.innerHTML =
+    '<div class="stat"><b>' + fa(state.vehicles.length) + "</b><span>" +
+      "بیمار" + "</span></div>" +
+    '<div class="stat red' + (overdue ? " clickable" : "") + '"' + (overdue ? ' data-filter="overdue"' : "") +
+      "><b>" + fa(overdue) + "</b><span>سررسید شده</span></div>" +
+    '<div class="stat amber' + (soon ? " clickable" : "") + '"' + (soon ? ' data-filter="soon"' : "") +
+      "><b>" + fa(soon) + "</b><span>نزدیک سررسید</span></div>";
+
+  const n = overdue + soon;
+  if (n) { dueCount.hidden = false; dueCount.textContent = fa(n); }
+  else { dueCount.hidden = true; }
+}
+
+function renderVehicles(items) {
+  const golden = true;
+  // جست‌وجو فقط در نسخهٔ طلایی
+  searchInput.hidden = !golden;
+  const q = golden ? searchInput.value.trim().toLowerCase() : "";
+  const list = state.vehicles.filter(function (v) {
+    if (!q) return true;
+    return [v.model, v.plate, v.owner, v.phone].join(" ").toLowerCase().indexOf(q) !== -1;
+  });
+
+  vehicleEmpty.hidden = state.vehicles.length !== 0;
+  vehicleList.innerHTML = "";
+
+  list.forEach(function (v) {
+    const rems = vehicleReminders(v);
+    const ws = worstStatus(rems);
+    const dueNow = rems.filter(function (r) { return r.status !== "ok"; });
+    const next = dueNow.length ? dueNow[0] : (rems[0] || null);
+
+    const card = document.createElement("article");
+    card.className = "card";
+    card.style.cursor = "pointer";
+    card.setAttribute("data-act", "open");
+    card.setAttribute("data-id", v.id);
+    card.innerHTML =
+      '<div class="card-head">' +
+        '<div><div class="car-title">🦷 ' + esc(v.model) + "</div>" +
+          '<span class="car-plate">' + esc(v.plate ? ("پرونده " + v.plate) : "بدون پرونده") + "</span></div>" +
+        '<span class="pill ' + ws + '">' + STATUS_TEXT[ws] + "</span>" +
+      "</div>" +
+      '<div class="meta">' +
+        (true
+          ? "<span>👤 " + esc(v.owner || "—") + "</span>" + "<span>📞 " + esc(v.phone || "—") + "</span>"
+          : "") +
+        "<span>🧾 " + fa((v.services || []).length) + " اقدام</span>" +
+      "</div>" +
+      '<div class="card-actions">' +
+        '<button class="btn soft sm" data-act="addService" data-id="' + v.id + '">ثبت اقدام</button>' +
+        '<button class="btn soft sm" data-act="addAppt" data-id="' + v.id + '">ثبت نوبت</button>' +
+        '<button class="btn ghost sm" data-act="editVehicle" data-id="' + v.id + '">ویرایش</button>' +
+        '<button class="btn link sm danger" data-act="delVehicle" data-id="' + v.id + '">حذف</button>' +
+      "</div>";
+    vehicleList.appendChild(card);
+  });
+}
+
+function renderReminders() {
+  let items = allDueItems();
+  if (!showAll.checked) items = items.filter(function (x) { return x.r.status !== "ok"; });
+  if (reminderFilter) items = items.filter(function (x) { return x.r.status === reminderFilter; });
+
+  const chip = reminderFilter
+    ? '<div class="filter-chip"><span>فیلتر: ' + FILTER_TEXT[reminderFilter] + "</span>" +
+      '<button class="btn link sm" data-act="clearFilter" style="color:var(--blue);padding:2px 4px">نمایش همه</button></div>'
+    : "";
+
+  if (!state.vehicles.length) {
+    reminderList.innerHTML = '<div class="empty-state"><div class="big">🔔</div>' +
+      "<p>بعد از ثبت بیمار و اقداماتش، یادآوری‌های سررسید اینجا نمایش داده می‌شود.</p></div>";
+    return;
+  }
+  if (!items.length) {
+    reminderList.innerHTML = chip + '<div class="empty-state"><div class="big">✅</div>' +
+      "<p>" + (reminderFilter ? "در این دسته چیزی نیست."
+        : showAll.checked ? "هنوز اقدامی ثبت نشده." : "هیچ اقدامی سررسید نشده. همه‌چیز مرتب است.") + "</p></div>";
+    return;
+  }
+
+  const golden = true;
+  reminderList.innerHTML = chip + items.map(function (x) {
+    const v = x.v, r = x.r;
+    return '<div class="rem ' + r.status + '">' +
+      '<div style="flex:1;cursor:pointer" data-act="open" data-id="' + v.id + '">' +
+        '<div class="rem-title">' + esc(r.type) + " — " + esc(v.model) +
+          ' <span class="pill ' + r.status + '" style="font-size:10px;padding:3px 7px">' + STATUS_TEXT[r.status] + "</span></div>" +
+        (golden ? '<div class="rem-sub">' + esc(v.owner || "بدون نام") + " · " + esc(v.phone || "بدون شماره") + "</div>" : "") +
+        '<div class="rem-due">سررسید: <em>' + dueLine(r) + "</em>" +
+          (leftLine(r) ? " · " + leftLine(r) : "") + "</div></div>" +
+      (golden && v.phone
+        ? '<button class="btn ' + (r.status === "ok" ? "ghost" : "primary") + ' sm" data-act="sms" data-vid="' + v.id + '" data-type="' + esc(r.type) + '">پیامک</button>'
+        : "") +
+      "</div>";
+  }).join("");
+}
+
+function renderServiceTypes() {
+  const box = $("typeChips");
+  if (!box) return;
+  const list = state.serviceTypes || [];
+  box.innerHTML = list.length
+    ? list.map(function (t, i) {
+      return '<span class="chip">' + esc(t.name) +
+        '<button type="button" data-typeidx="' + i + '" title="حذف">×</button></span>';
+    }).join("")
+    : '<span style="font-size:12px;color:var(--muted)">عنوانی وجود ندارد؛ از پایین اضافه کن.</span>';
+}
+
+function renderSettings() {
+  const plans = Object.keys(PLANS);
+  $("plans").innerHTML = plans.map(function (k) {
+    const p = PLANS[k];
+    const sel = state.plan === k;
+    return '<label class="plan' + (sel ? " sel" : "") + (k === "golden" ? " gold" : "") + '">' +
+      '<input type="radio" name="plan" value="' + k + '"' + (sel ? " checked" : "") + ">" +
+      "<span><b>" + p.label + " — " + p.sub + "</b><small>" + p.desc + "</small>" +
+      (k === "golden"
+        ? (isGolden()
+          ? '<small style="color:var(--green);font-weight:700">✓ فعال شده (خرید دائمی)</small>'
+          : '<small style="color:var(--amber);font-weight:700">قفل — با کد فعال‌سازی باز می‌شود</small>')
+        : "") +
+      "</span></label>";
+  }).join("");
+  const acct = $("acctPhone");
+  if (acct) acct.textContent = currentUser || "—";
+  renderServiceTypes();
+  $("shopName").value = state.shopName || "";
+  $("cardNumber").value = state.cardNumber || "";
+  $("shaba").value = state.shaba || "";
+  $("senderLine").value = state.senderLine || "";
+  $("template").value = state.template || DEFAULT_TEMPLATE;
+  if ($("appointmentTemplate")) $("appointmentTemplate").value = state.appointmentTemplate || DEFAULT_APPT_TEMPLATE;
+  if ($("apptConfirmTemplate")) $("apptConfirmTemplate").value = state.apptConfirmTemplate || DEFAULT_APPT_CONFIRM_TEMPLATE;
+  const autoBox = $("autoSms");
+  if (autoBox) autoBox.checked = !!state.autoSms;
+  const daysBox = $("autoSmsDays");
+  if (daysBox) daysBox.value = String(state.autoSmsDays == null ? 3 : state.autoSmsDays);
+  const d1 = $("apptSmsDays1");
+  if (d1) d1.value = String(state.apptReminderDays1 == null ? 3 : state.apptReminderDays1);
+  const d2 = $("apptSmsDays2");
+  if (d2) d2.value = String(state.apptReminderDays2 == null ? 1 : state.apptReminderDays2);
+  renderAutoSmsNote();
+
+  // در نسخهٔ استاندارد فقط انتخاب نسخه دیده می‌شود
+  const premium = true;
+  const premBox = $("premiumSettings");
+  if (premBox) premBox.hidden = !premium;
+  const lockBox = $("lockedSettings");
+  if (lockBox) lockBox.hidden = premium;
+}
+
+function renderAll() {
+  const items = allDueItems();
+  renderBadge();
+  renderStats(items);
+  renderVehicles(items);
+  renderReminders();
+  applyGoldTabs();
+  renderBroadcast();
+  renderSettings();
+  scheduleAutoSmsSync();
+}
+
+/* ---------- تب‌ها ---------- */
+/* تب اطلاع‌رسانی فقط در نسخهٔ طلایی دیده می‌شود */
+function applyGoldTabs() {
+  const btn = document.querySelector('.tab[data-tab="broadcast"]');
+  if (!btn) return;
+  const golden = true;
+  btn.hidden = false;
+  if (!golden && activeTab === "broadcast") {
+    activeTab = "vehicles";
+    document.querySelectorAll(".tab").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === "vehicles");
+    });
+    document.querySelectorAll(".panel").forEach(function (p) {
+      p.hidden = p.id !== "tab-vehicles";
+    });
+  }
+}
+
+function switchTab(name) {
+  // broadcast tab available to all
+  activeTab = name;
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-tab") === name);
+  });
+  document.querySelectorAll(".panel").forEach(function (p) {
+    p.hidden = p.id !== "tab-" + name;
+  });
+  if (name === "broadcast") renderBroadcast();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- اطلاع‌رسانی همگانی ---------- */
+function broadcastPhones() {
+  const seen = {};
+  const out = [];
+  (state.vehicles || []).forEach(function (v) {
+    const p = String(v.phone || "").replace(/[^0-9]/g, "");
+    if (p.length < 10) return;
+    if (seen[p]) return;
+    seen[p] = true;
+    out.push(p);
+  });
+  return out;
+}
+
+function renderBroadcast() {
+  const phones = broadcastPhones();
+  const box = $("broadcastPhones");
+  if (!box) return;
+  box.innerHTML = phones.map(function (p) {
+    return '<span class="chip">' + esc(fa(p)) + "</span>";
+  }).join("");
+  $("broadcastEmpty").hidden = phones.length !== 0;
+  $("broadcastStat").textContent = phones.length
+    ? fa(phones.length) + " شماره"
+    : "بدون شماره";
+}
+
+function sendBroadcast(phones, msg) {
+  if (!NATIVE_SMS) {
+    window.location.href = "sms:" + phones.join(",") + "?body=" + encodeURIComponent(msg);
+    toast("پیام آماده شد؛ در پیام‌رسان دکمهٔ ارسال را بزن.");
+    return;
+  }
+  let i = 0, ok = 0, fail = 0;
+  toast("ارسال شروع شد… (" + fa(phones.length) + " شماره)");
+  function step() {
+    if (i >= phones.length) {
+      toast("ارسال تمام شد؛ " + fa(ok) + " موفق و " + fa(fail) + " ناموفق.");
+      return;
+    }
+    let res = "error";
+    try { res = String(window.AndroidSms.send(phones[i], msg)); } catch (e) { res = "error"; }
+    if (res === "ok") ok++; else fail++;
+    i++;
+    setTimeout(step, 700);
+  }
+  step();
+}
+
+function sendBroadcastGroup(phones, msg) {
+  // شماره‌ها باید با «؛» جدا شوند؛ با کاما یا بدون جداکننده، پیام‌رسان همه را یک شماره می‌بیند
+  // (ارقام به هم می‌چسبند) و پیام ارسال نمی‌شود.
+  const list = phones.join(";");
+  if (NATIVE_SMS && window.AndroidSms.openGroup) {
+    let res = "error";
+    try { res = String(window.AndroidSms.openGroup(list, msg)); } catch (e) { res = "error"; }
+    if (res === "ok") {
+      toast("پیام‌رسان گوشی با همهٔ شماره‌ها باز شد؛ دکمهٔ ارسال را بزن.");
+      return;
+    }
+    // اگر پیام‌رسان گوشی باز نشد، تک‌به‌تک بفرست
+    sendBroadcast(phones, msg);
+    return;
+  }
+  window.location.href = "sms:" + list + "?body=" + encodeURIComponent(msg);
+  toast("پیام آماده شد؛ در پیام‌رسان دکمهٔ ارسال را بزن.");
+}
+
+function broadcastConfirm() {
+  // broadcast available to all
+  const raw = $("broadcastBody").value.trim();
+  const msg = broadcastOutgoing(raw);
+  const phones = broadcastPhones();
+  if (!phones.length) { toast("شماره‌ای برای ارسال ثبت نشده."); return; }
+  if (!raw) { toast("اول متن پیام را بنویس."); return; }
+  openModal("ارسال اطلاع‌رسانی",
+    '<p class="hint">این پیام برای ' + fa(phones.length) + ' شماره فرستاده می‌شود:</p>' +
+    '<div class="legend" style="max-height:110px;overflow:auto;direction:ltr;text-align:left">' +
+      phones.map(function (p) { return esc(fa(p)); }).join(" · ") + "</div>" +
+    '<div class="field" style="margin-top:12px"><label>متن پیام</label>' +
+      '<textarea id="bcastPreview" readonly style="min-height:110px"></textarea></div>',
+    '<button class="btn ghost" id="bcastCancel">انصراف</button>' +
+    '<button class="btn ghost" id="bcastEach">ارسال تک‌تک (خودکار)</button>' +
+    '<button class="btn primary" id="bcastGroup">ارسال گروهی (یک چت)</button>',
+    function () {
+      $("bcastPreview").value = msg;
+      $("bcastCancel").addEventListener("click", closeModal);
+      $("bcastEach").addEventListener("click", function () {
+        closeModal();
+        sendBroadcast(phones, msg);
+      });
+      $("bcastGroup").addEventListener("click", function () {
+        closeModal();
+        sendBroadcastGroup(phones, msg);
+      });
+    });
+}
+
+$("broadcastSend").addEventListener("click", broadcastConfirm);
+$("broadcastCopy").addEventListener("click", function () {
+  const msg = $("broadcastBody").value;
+  if (!msg.trim()) { toast("اول متن پیام را بنویس."); return; }
+  const full = broadcastOutgoing(msg);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full).then(function () { toast("متن کپی شد."); },
+      function () { toast("کپی نشد؛ متن را دستی انتخاب کن."); });
+  } else { toast("مرورگر از کپی خودکار پشتیبانی نمی‌کند."); }
+});
+
+$("tabs").addEventListener("click", function (e) {
+  const b = e.target.closest(".tab");
+  if (b) switchTab(b.getAttribute("data-tab"));
+});
+
+/* ---------- رویدادهای سراسری ---------- */
+document.addEventListener("click", function (e) {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const act = btn.getAttribute("data-act");
+  const id = btn.getAttribute("data-id");
+  const vid = btn.getAttribute("data-vid");
+  const type = btn.getAttribute("data-type");
+
+  if (act === "open") openVehicleDetail(id);
+  else if (act === "editVehicle") openVehicleForm(id);
+  else if (act === "addService") openServiceForm(id);
+  else if (act === "addAppt") openAppointmentForm(id);
+  else if (act === "service") openServiceDetail(vid, type);
+  else if (act === "clearFilter") { reminderFilter = null; renderReminders(); }
+  else if (act === "sms") openSmsModal(vid, type);
+  else if (act === "delAppt") {
+    const v = state.vehicles.find(function (x) { return x.id === vid; });
+    if (!v || !v.appointments) return;
+    if (!window.confirm("این نوبت حذف شود؟")) return;
+    v.appointments = v.appointments.filter(function (a) { return a.id !== btn.getAttribute("data-aid"); });
+    saveState(); renderAll(); toast("نوبت حذف شد.");
+  }
+  else if (act === "apptSms1" || act === "apptSms2") {
+    const v = state.vehicles.find(function (x) { return x.id === vid; });
+    const aid = btn.getAttribute("data-aid");
+    if (!v) return;
+    const a = (v.appointments || []).find(function (x) { return x.id === aid; });
+    if (!a || !v.phone) return;
+    sendApptSms(v, a, "reminder");
+  }
+  else if (act === "delVehicle") {
+    const v = state.vehicles.find(function (x) { return x.id === id; });
+    if (!v) return;
+    if (!window.confirm("بیمار «" + v.model + "» و همهٔ اقداماتش حذف شود؟")) return;
+    state.vehicles = state.vehicles.filter(function (x) { return x.id !== id; });
+    saveState(); renderAll(); toast("بیمار حذف شد.");
+  }
+});
+
+// کارت‌های «سررسید شده» و «نزدیک سررسید» → تب یادآوری‌ها با فیلتر همان دسته
+function onStatFilterClick(e) {
+  const st = e.target.closest("[data-filter]");
+  if (!st) return;
+  reminderFilter = st.getAttribute("data-filter");
+  switchTab("reminders");
+  renderReminders();
+}
+$("stats").addEventListener("click", onStatFilterClick);
+
+$("addVehicleBtn").addEventListener("click", function () { openVehicleForm(); });
+$("emptyAddBtn").addEventListener("click", function () { openVehicleForm(); });
+$("search").addEventListener("input", function () { renderVehicles(allDueItems()); });
+$("showAll").addEventListener("change", renderReminders);
+
+$("plans").addEventListener("change", function (e) {
+  const val = e.target.value;
+  if (!val || val === state.plan) return;
+  // golden available without activation on web
+  if (val === "standard" && state.vehicles.length > PLANS.standard.maxVehicles) {
+    toast("برای نسخهٔ دمو حداکثر ۳ بیمار مجاز است؛ اول بیماران اضافه را حذف کن.");
+    renderSettings();
+    return;
+  }
+  state.plan = val;
+  saveState(); renderAll();
+  toast(val === "golden" ? "نسخهٔ طلایی فعال شد؛ بیمار نامحدود." : "نسخهٔ دمو فعال شد.");
+});
+
+$("shopName").addEventListener("input", function (e) { state.shopName = e.target.value; saveState(); renderBadge(); });
+$("senderLine").addEventListener("input", function (e) { state.senderLine = e.target.value; saveState(); });
+$("cardNumber").addEventListener("input", function (e) {
+  state.cardNumber = latinDigits(e.target.value).replace(/[^0-9]/g, "").slice(0, 16);
+  saveState();
+});
+$("shaba").addEventListener("input", function (e) {
+  state.shaba = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 26);
+  saveState();
+});
+
+/* ---------- عناوین اقدام‌ها (افزودن / حذف) ---------- */
+function addServiceType() {
+  const name = $("newTypeName").value.trim();
+  if (!name) { toast("عنوان را وارد کن."); return; }
+  const list = state.serviceTypes || (state.serviceTypes = []);
+  if (list.some(function (t) { return t.name === name; })) { toast("این عنوان قبلاً در فهرست هست."); return; }
+  list.push({ name: name, months: 0, km: 0 });
+  $("newTypeName").value = "";
+  saveState();
+  renderServiceTypes();
+  toast("عنوان اضافه شد.");
+}
+$("addTypeBtn").addEventListener("click", addServiceType);
+$("newTypeName").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); addServiceType(); }
+});
+$("typeChips").addEventListener("click", function (e) {
+  const b = e.target.closest("[data-typeidx]");
+  if (!b) return;
+  const idx = Number(b.getAttribute("data-typeidx"));
+  const t = (state.serviceTypes || [])[idx];
+  if (!t) return;
+  if (!window.confirm("عنوان «" + t.name + "» از فهرست حذف شود؟\n(اقدامات قبلی با همین عنوان حذف نمی‌شوند)")) return;
+  state.serviceTypes.splice(idx, 1);
+  saveState();
+  renderServiceTypes();
+  toast("عنوان حذف شد.");
+});
+$("saveTemplate").addEventListener("click", function () {
+  state.template = $("template").value || DEFAULT_TEMPLATE;
+  saveState(); renderAll(); toast("متن پیامک ذخیره شد.");
+});
+$("resetTemplate").addEventListener("click", function () {
+  state.template = DEFAULT_TEMPLATE; saveState(); renderSettings(); toast("متن پیش‌فرض بازگردانده شد.");
+});
+$("saveApptConfirm").addEventListener("click", function () {
+  state.apptConfirmTemplate = $("apptConfirmTemplate").value || DEFAULT_APPT_CONFIRM_TEMPLATE;
+  saveState(); renderSettings(); toast("متن پیامک ثبت نوبت ذخیره شد.");
+});
+$("resetApptConfirm").addEventListener("click", function () {
+  state.apptConfirmTemplate = DEFAULT_APPT_CONFIRM_TEMPLATE; saveState(); renderSettings(); toast("متن پیش‌فرض بازگردانده شد.");
+});
+$("saveApptTemplate").addEventListener("click", function () {
+  state.appointmentTemplate = $("appointmentTemplate").value || DEFAULT_APPT_TEMPLATE;
+  saveState(); renderSettings(); toast("متن پیامک یادآوری نوبت ذخیره شد.");
+});
+$("resetApptTemplate").addEventListener("click", function () {
+  state.appointmentTemplate = DEFAULT_APPT_TEMPLATE; saveState(); renderSettings(); toast("متن پیش‌فرض بازگردانده شد.");
+});
+
+/* ---------- تقویم شمسی: کلیک روی روز و ماه ---------- */
+document.addEventListener("click", function (e) {
+  const nav = e.target.closest("[data-jcal-nav]");
+  if (nav) {
+    const p = nav.getAttribute("data-jcal-for");
+    const st = jcalState[p];
+    if (!st) return;
+    st.jm += Number(nav.getAttribute("data-jcal-nav"));
+    if (st.jm < 1) { st.jm = 12; st.jy--; }
+    if (st.jm > 12) { st.jm = 1; st.jy++; }
+    st.jd = Math.min(st.jd, jMonthLen(st.jy, st.jm));
+    jcalRender(p);
+    return;
+  }
+  const day = e.target.closest("[data-jcal-day]");
+  if (day) {
+    const p = day.getAttribute("data-jcal-for");
+    const st = jcalState[p];
+    if (!st) return;
+    st.jd = Number(day.getAttribute("data-jcal-day"));
+    jcalRender(p);
+    return;
+  }
+  const td = e.target.closest("[data-jcal-today]");
+  if (td) {
+    const p = td.getAttribute("data-jcal-today");
+    const t = todayJ();
+    jcalState[p] = { jy: t.jy, jm: t.jm, jd: t.jd };
+    jcalRender(p);
+  }
+});
+
+/* ---------- پشتیبان (شامل حساب کاربری و همهٔ داده‌ها) ---------- */
+function collectStates() {
+  const out = {};
+  const users = readUsers();
+  Object.keys(users).forEach(function (phone) {
+    if (currentUser === phone) { out[phone] = state; return; }
+    try {
+      const raw = localStorage.getItem(STORE_KEY + "." + phone);
+      if (raw) out[phone] = JSON.parse(raw);
+    } catch (e) {}
+  });
+  return out;
+}
+
+function buildBundle() {
+  return {
+    app: "dentcheck",
+    v: 2,
+    at: new Date().toISOString(),
+    users: readUsers(),
+    session: currentUser || null,
+    states: collectStates()
+  };
+}
+
+// ذخیرهٔ خودکار روی حافظهٔ گوشی؛ با حذف برنامه هم پاک نمی‌شود
+let backupTimer = null;
+function pushBackup() {
+  if (!NATIVE_STORE) return;
+  clearTimeout(backupTimer);
+  backupTimer = setTimeout(function () {
+    const json = JSON.stringify(buildBundle());
+    try { window.AndroidSms.saveBackup(json); } catch (e) {}
+    try { if (window.AndroidSms.saveDailyBackup) window.AndroidSms.saveDailyBackup(json); } catch (e) {}
+  }, 700);
+}
+
+function restoreBundle(raw, announce) {
+  let data = null;
+  try { data = JSON.parse(String(raw)); } catch (e) { data = null; }
+  if (!data || typeof data !== "object") {
+    if (announce) toast("فایل پشتیبان معتبر نیست.");
+    return false;
+  }
+
+  // پشتیبان نسخه‌های قبلی: فقط دادهٔ بیماران
+  if (!data.states && Array.isArray(data.vehicles)) {
+    if (!currentUser) {
+      if (announce) toast("این پشتیبان قدیمی است و حساب ندارد؛ اول وارد شو یا پشتیبان جدید بساز.");
+      return false;
+    }
+    Object.assign(state, defaultState(), data);
+    saveState(); renderAll();
+    if (announce) toast("دادهٔ بیماران بازگردانده شد.");
+    return true;
+  }
+
+  const incomingUsers = (data.users && typeof data.users === "object") ? data.users : {};
+  const users = readUsers();
+  Object.keys(incomingUsers).forEach(function (phone) { users[phone] = incomingUsers[phone]; });
+  writeUsers(users);
+
+  const states = (data.states && typeof data.states === "object") ? data.states : {};
+  Object.keys(states).forEach(function (phone) {
+    try { localStorage.setItem(STORE_KEY + "." + phone, JSON.stringify(states[phone])); } catch (e) {}
+  });
+
+  const session = (data.session && users[data.session]) ? data.session : null;
+  if (session) {
+    currentUser = session;
+    try { localStorage.setItem(SESSION_KEY, session); } catch (e) {}
+    state = loadState();
+    reminderFilter = null;
+    $("authScreen").hidden = true;
+    $("appRoot").hidden = false;
+    renderAll();
+  } else if (currentUser) {
+    state = loadState();
+    renderAll();
+  } else {
+    state = defaultState();
+    showAuth();
+  }
+  pushBackup();
+  if (announce) toast("پشتیبان بازگردانده شد.");
+  return true;
+}
+
+$("exportBtn").addEventListener("click", function () {
+  const json = JSON.stringify(buildBundle(), null, 2);
+  if (NATIVE_STORE) {
+    // نسخهٔ اندروید: فایل را با انتخاب مسیر خودت ذخیره کن (بعد از نصب دوباره هم قابل بازگردانی است)
+    try { window.AndroidSms.saveBackup(json); } catch (e) {}
+    let started = false;
+    try { started = window.AndroidSms.exportBackup ? window.AndroidSms.exportBackup(json) : false; } catch (e) { started = false; }
+    if (started) toast("محل ذخیرهٔ فایل پشتیبان را انتخاب کن.");
+    else toast("ذخیرهٔ فایل پشتیبان ممکن نشد.");
+    return;
+  }
+  const blob = new Blob([json], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "dentcheck-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  toast("فایل پشتیبان دانلود شد.");
+});
+$("importBtn").addEventListener("click", function () {
+  // در اندروید پنجرهٔ سیستم باز می‌شود و فایل را خود برنامه می‌خواند
+  if (NATIVE_STORE && window.AndroidSms.pickBackup) {
+    try { window.AndroidSms.pickBackup(); toast("فایل پشتیبان را انتخاب کن."); return; } catch (e) {}
+  }
+  $("importFile").click();
+});
+// فایلی که کد نیتیو خوانده و بازگردانده می‌شود
+window.__restoreFromNative = function (raw) {
+  if (!raw) { toast("فایل پشتیبان خالی است."); return; }
+  restoreBundle(raw, true);
+};
+$("importFile").addEventListener("change", function (e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = function () { restoreBundle(String(reader.result), true); };
+  reader.readAsText(f);
+  e.target.value = "";
+});
+
+/* ---------- ارسال خودکار پیامک یادآوری ---------- */
+function autoSmsLead() {
+  const raw = latinDigits(String(state.autoSmsDays == null ? 3 : state.autoSmsDays)).replace(/[^0-9]/g, "");
+  const n = Number(raw);
+  if (!isFinite(n)) return 3;
+  return Math.max(0, Math.min(60, n));
+}
+
+function reminderPayload() {
+  if (!(NATIVE_SMS && NATIVE_STORE && state.autoSms)) return "";
+  const days = autoSmsLead();
+  const todayN = jdnOf(todayJ());
+  const lines = [];
+  (state.vehicles || []).forEach(function (v) {
+    const phone = String(v.phone || "").replace(/[^0-9]/g, "");
+    if (phone.length < 10) return;
+    vehicleReminders(v).forEach(function (r) {
+      if (!r.nextDate) return;
+      if (jdnOf(r.nextDate) - days < todayN) return; // تاریخ گذشته: خودکار فرستاده نمی‌شود
+      const g = jToG(r.nextDate.jy, r.nextDate.jm, r.nextDate.jd);
+      let at = new Date(g.gy, g.gm - 1, g.gd, 10, 0, 0).getTime() - days * 86400000;
+      if (!(at > Date.now())) at = Date.now() + 120000; // امروز → دو دقیقهٔ دیگر
+      const id = v.id + "|" + r.type + "|" + jdnOf(r.nextDate);
+      const text = buildMessage(v, r).replace(/\r?\n/g, "\u001e");
+      lines.push([id, at, phone, text].join("\u001f"));
+    });
+    // یادآوری نوبت‌ها در دو مرحله (طبق روزهای تنظیمات)
+    (v.appointments || []).forEach(function (a) {
+      const d1 = apptDaysValue(state.apptReminderDays1, 3);
+      const d2 = apptDaysValue(state.apptReminderDays2, 1);
+      const stages = [{ stage: 1, days: d1 }];
+      if (d2 !== d1) stages.push({ stage: 2, days: d2 });
+      const apptN = jdnOf(a.date);
+      const g = jToG(a.date.jy, a.date.jm, a.date.jd);
+      stages.forEach(function (sg) {
+        if (apptN - sg.days < todayN) return; // تاریخ گذشته: خودکار فرستاده نمی‌شود
+        let at = new Date(g.gy, g.gm - 1, g.gd, 10, 0, 0).getTime() - sg.days * 86400000;
+        if (!(at > Date.now())) at = Date.now() + 120000;
+        const id = v.id + "|appt|" + a.id + "|" + sg.stage + "|" + sg.days;
+        const text = apptText(v, a, "reminder").replace(/\r?\n/g, "\u001e");
+        lines.push([id, at, phone, text].join("\u001f"));
+      });
+    });
+  });
+  return lines.join("\n");
+}
+
+function countAutoSms() {
+  const p = reminderPayload();
+  return p ? p.split("\n").filter(function (x) { return x.trim(); }).length : 0;
+}
+
+function renderAutoSmsNote() {
+  const el = $("autoSmsState");
+  if (!el) return;
+  if (!NATIVE_SMS) {
+    el.textContent = "ارسال خودکار فقط در نسخهٔ اندروید (APK) کار می‌کند؛ در نسخهٔ وب یادآوری‌ها فقط در تب «یادآوری‌ها» نشان داده می‌شوند.";
+    return;
+  }
+  if (!state.autoSms) {
+    el.textContent = "خاموش است؛ هیچ پیامکی خودکار فرستاده نمی‌شود.";
+    return;
+  }
+  const n = countAutoSms();
+  el.textContent = n > 0
+    ? "فعال است؛ " + fa(n) + " یادآوری زمان‌بندی شده. پیامک روز سررسید (منهای " + fa(autoSmsLead()) + " روز) از خط همین گوشی ارسال می‌شود."
+    : "فعال است، ولی یادآوری‌ای برای زمان‌بندی پیدا نشد؛ بیمار باید شمارهٔ تماس و تاریخ سررسید داشته باشد.";
+}
+
+function syncAutoSms(announce) {
+  if (!(NATIVE_SMS && NATIVE_STORE)) return;
+  const payload = reminderPayload();
+  try {
+    if (payload) window.AndroidSms.scheduleReminders(payload);
+    else window.AndroidSms.cancelReminders();
+  } catch (e) {}
+  renderAutoSmsNote();
+  if (announce) {
+    toast(payload
+      ? "یادآوری خودکار با " + fa(countAutoSms()) + " مورد زمان‌بندی شد."
+      : "یادآوری خودکار خاموش است یا موردی برای ارسال نیست.");
+  }
+}
+
+let autoSmsTimer = null;
+function scheduleAutoSmsSync() {
+  if (!(NATIVE_SMS && NATIVE_STORE)) return;
+  clearTimeout(autoSmsTimer);
+  autoSmsTimer = setTimeout(function () { syncAutoSms(false); }, 900);
+}
+
+$("autoSms").addEventListener("change", function (e) {
+  state.autoSms = !!e.target.checked;
+  saveState();
+  syncAutoSms(true);
+});
+$("autoSmsDays").addEventListener("input", function (e) {
+  state.autoSmsDays = autoSmsLeadFromInput(e.target.value);
+  saveState();
+});
+$("autoSmsDays").addEventListener("change", function (e) {
+  state.autoSmsDays = autoSmsLeadFromInput(e.target.value);
+  e.target.value = String(state.autoSmsDays);
+  saveState();
+  syncAutoSms(true);
+});
+$("apptSmsDays1").addEventListener("input", function (e) {
+  const n = Number(latinDigits(String(e.target.value || "")).replace(/[^0-9]/g, ""));
+  state.apptReminderDays1 = isFinite(n) && n >= 0 ? Math.min(60, n) : 3;
+  saveState(); renderAll();
+});
+$("apptSmsDays1").addEventListener("change", function (e) {
+  const n = Number(latinDigits(String(e.target.value || "")).replace(/[^0-9]/g, ""));
+  state.apptReminderDays1 = isFinite(n) && n >= 0 ? Math.min(60, n) : 3;
+  e.target.value = String(state.apptReminderDays1);
+  saveState(); renderAll();
+});
+$("apptSmsDays2").addEventListener("input", function (e) {
+  const n = Number(latinDigits(String(e.target.value || "")).replace(/[^0-9]/g, ""));
+  state.apptReminderDays2 = isFinite(n) && n >= 0 ? Math.min(60, n) : 1;
+  saveState(); renderAll();
+});
+$("apptSmsDays2").addEventListener("change", function (e) {
+  const n = Number(latinDigits(String(e.target.value || "")).replace(/[^0-9]/g, ""));
+  state.apptReminderDays2 = isFinite(n) && n >= 0 ? Math.min(60, n) : 1;
+  e.target.value = String(state.apptReminderDays2);
+  saveState(); renderAll();
+});
+function autoSmsLeadFromInput(value) {
+  const n = Number(latinDigits(String(value || "")).replace(/[^0-9]/g, ""));
+  if (!isFinite(n) || n < 0) return 0;
+  return Math.min(60, n);
+}
+
+$("resetBtn").addEventListener("click", function () {
+  if (!window.confirm("همهٔ بیماران و اقدامات پاک شود؟ این کار برگشت‌پذیر نیست.")) return;
+  state.vehicles = []; state.smsLog = [];
+  saveState(); renderAll(); toast("همهٔ داده‌ها پاک شد.");
+});
+
+function loadSample() {
+  const t = todayJ();
+  state.vehicles = [
+    {
+      id: uid(), model: "مریم رضایی", plate: "P-1001", age: "32", gender: "زن",
+      owner: "مریم رضایی", phone: "09121234567", km: 0,
+      createdAt: new Date().toISOString(), notes: "حساسیت به بی‌حسی",
+      services: [
+        { id: uid(), type: "Examination", date: addJalaliMonths(t, -6), km: 0, cost: 300000, months: 6, kmInterval: 0, note: "معاینهٔ دوره‌ای" },
+        { id: uid(), type: "Scaling & Polishing", date: addJalaliMonths(t, -8), km: 0, cost: 900000, months: 6, kmInterval: 0, note: "" }
+      ],
+      appointments: []
+    },
+    {
+      id: uid(), model: "علی محمدی", plate: "P-1002", age: "45", gender: "مرد",
+      owner: "علی محمدی", phone: "09351112233", km: 0,
+      createdAt: new Date().toISOString(), notes: "",
+      services: [
+        { id: uid(), type: "Filling (Restoration)", date: addJalaliMonths(t, -11), km: 0, cost: 1200000, months: 12, kmInterval: 0, note: "دندان ۶ بالا" },
+        { id: uid(), type: "Root Canal Treatment", date: addJalaliMonths(t, -40), km: 0, cost: 4500000, months: 12, kmInterval: 0, note: "" }
+      ],
+      appointments: []
+    }
+  ];
+  saveState(); renderAll(); toast("دادهٔ نمونه بارگذاری شد.");
+}
+$("sampleBtn").addEventListener("click", loadSample);
+
+/* ---------- حساب کاربری (ورود / ثبت‌نام) ---------- */
+const USERS_KEY = "dentcheck.users";
+const SESSION_KEY = "dentcheck.session";
+let authMode = "login";
+
+function readUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+function writeUsers(u) {
+  try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch (e) {}
+}
+function latinDigits(s) {
+  return String(s || "")
+    .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+    .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+}
+function hashPass(phone, pass) {
+  const raw = phone + ":" + pass + ":carcheck";
+  try {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest && window.TextEncoder) {
+      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      });
+    }
+  } catch (e) {}
+  let h = 5381;
+  for (let i = 0; i < raw.length; i++) h = ((h << 5) + h + raw.charCodeAt(i)) >>> 0;
+  return Promise.resolve("h" + h.toString(16));
+}
+
+function renderAuth() {
+  document.querySelectorAll(".auth-tab").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-auth") === authMode);
+  });
+  const isReg = authMode === "register";
+  $("authBody").innerHTML =
+    '<div class="field"><label>شمارهٔ موبایل</label>' +
+      '<input class="input" id="aPhone" inputmode="numeric" maxlength="11" placeholder="۰۹۱۲۱۲۳۴۵۶۷" autocomplete="tel"></div>' +
+    '<div class="field"><label>رمز ۴ رقمی</label>' +
+      '<input class="input" id="aPass" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div>' +
+    (isReg
+      ? '<div class="field"><label>تکرار رمز</label>' +
+        '<input class="input" id="aPass2" inputmode="numeric" maxlength="4" type="password" placeholder="••••"></div>'
+      : "") +
+    '<div class="auth-msg" id="authMsg"></div>' +
+    '<button class="btn primary block" id="authSubmit">' + (isReg ? "ساخت حساب" : "ورود به حساب") + "</button>" +
+    '<p class="auth-note">' + (isReg
+      ? "با شمارهٔ موبایل و یک رمز ۴ رقمی ثبت‌نام کن. اطلاعات حساب فقط روی همین گوشی ذخیره می‌شود."
+      : "حساب نداری؟ از تب «ثبت‌نام» با شمارهٔ موبایل و رمز ۴ رقمی شروع کن.") + "</p>";
+
+  $("authSubmit").addEventListener("click", isReg ? doRegister : doLogin);
+  $("aPass").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") $("authSubmit").click();
+  });
+  if (isReg) {
+    $("aPass2").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") $("authSubmit").click();
+    });
+  }
+}
+
+function startSession(phone) {
+  currentUser = phone;
+  try { localStorage.setItem(SESSION_KEY, phone); } catch (e) {}
+  state = loadState();
+  reminderFilter = null;
+  $("authScreen").hidden = true;
+  $("appRoot").hidden = false;
+  renderAll();
+}
+function showAuth() {
+  $("appRoot").hidden = true;
+  $("authScreen").hidden = false;
+  renderAuth();
+}
+
+async function doLogin() {
+  const phone = latinDigits($("aPhone").value.trim());
+  const pass = latinDigits($("aPass").value.trim());
+  const msg = $("authMsg");
+  msg.textContent = "";
+  if (!/^09\d{9}$/.test(phone)) { msg.textContent = "شمارهٔ موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد."; return; }
+  if (!/^\d{4}$/.test(pass)) { msg.textContent = "رمز باید ۴ رقم باشد."; return; }
+  const users = readUsers();
+  if (!users[phone]) { msg.textContent = "این شماره ثبت‌نام نکرده؛ اول از تب «ثبت‌نام» حساب بساز."; return; }
+  const h = await hashPass(phone, pass);
+  if (users[phone].pass !== h) { msg.textContent = "رمز اشتباه است."; return; }
+  startSession(phone);
+}
+
+async function doRegister() {
+  const phone = latinDigits($("aPhone").value.trim());
+  const pass = latinDigits($("aPass").value.trim());
+  const pass2 = latinDigits($("aPass2").value.trim());
+  const msg = $("authMsg");
+  msg.textContent = "";
+  if (!/^09\d{9}$/.test(phone)) { msg.textContent = "شمارهٔ موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد."; return; }
+  if (!/^\d{4}$/.test(pass)) { msg.textContent = "رمز باید ۴ رقم باشد."; return; }
+  if (pass !== pass2) { msg.textContent = "دو رمز یکسان نیستند."; return; }
+  const users = readUsers();
+  if (users[phone]) { msg.textContent = "این شماره قبلاً ثبت‌نام کرده؛ از تب «ورود» وارد شو."; return; }
+  const h = await hashPass(phone, pass);
+  users[phone] = { pass: h, createdAt: new Date().toISOString() };
+  writeUsers(users);
+  startSession(phone);
+  toast("حساب ساخته شد؛ خوش آمدی!");
+}
+
+function openLogout() {
+  openModal("خروج از حساب",
+    '<p style="font-size:13.5px;line-height:2;margin:0">از حساب <b>' + esc(currentUser || "") + "</b> خارج می‌شوی؟<br>" +
+    "بیماران و اقدامات این حساب پاک نمی‌شوند و با ورود دوباره برمی‌گردند.</p>",
+    '<button class="btn ghost" data-close>انصراف</button>' +
+    '<button class="btn primary" id="doLogout">خروج</button>',
+    function () {
+      $("doLogout").addEventListener("click", function () {
+        closeModal();
+        if (NATIVE_SMS && NATIVE_STORE) {
+          try { window.AndroidSms.cancelReminders(); } catch (e) {}
+        }
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        currentUser = null;
+        state = defaultState();
+        showAuth();
+      });
+    });
+}
+
+/* ---------- آغاز ---------- */
+if (NATIVE_SMS) {
+  const note = $("smsNote");
+  if (note) {
+    note.textContent = "در نسخهٔ اندروید، با زدن دکمهٔ «ارسال پیامک» پیام از خط همین گوشی و بدون باز کردن پیام‌رسان ارسال می‌شود. " +
+      "در اولین اجرا گوشی اجازهٔ ارسال پیامک می‌خواهد؛ اگر رد کردی، ارسال مستقیم کار نمی‌کند.";
+  }
+}
+
+$("authScreen").addEventListener("click", function (e) {
+  const b = e.target.closest(".auth-tab");
+  if (!b) return;
+  authMode = b.getAttribute("data-auth");
+  renderAuth();
+});
+$("logoutBtn").addEventListener("click", openLogout);
+$("activateBtn").addEventListener("click", openActivation);
+
+function bootSession() {
+  let savedSession = null;
+  try { savedSession = localStorage.getItem(SESSION_KEY); } catch (e) { savedSession = null; }
+  const knownUsers = readUsers();
+  if (savedSession && knownUsers[savedSession]) { startSession(savedSession); return; }
+  // بعد از حذف و نصب دوباره: حساب و داده‌ها از پشتیبان گوشی برمی‌گردند
+  if (NATIVE_STORE && Object.keys(knownUsers).length === 0) {
+    const restoreResult = autoRestore(false);
+    if (restoreResult === "done") {
+      toast("حساب و داده‌ها خودکار بازیابی شد.");
+      return;
+    }
+  }
+  showAuth();
+  if (NATIVE_STORE) $("restoreCard").hidden = false;
+}
+
+/* ---------- بازیابی خودکار بعد از نصب دوباره ---------- */
+function autoRestore(fromUser) {
+  let raw = "";
+  try { raw = window.AndroidSms.autoRestore ? String(window.AndroidSms.autoRestore() || "") : ""; }
+  catch (e) { raw = ""; }
+  if (raw === "noperm") {
+    if (!fromUser) return "noperm";
+    try { window.AndroidSms.requestMediaPermission(); } catch (e) {}
+    return "asking";
+  }
+  if (raw && restoreBundle(raw, false)) return "done";
+  return "none";
+}
+
+window.__mediaPerm = function (granted) {
+  if (!granted) {
+    $("restoreNote").textContent = "اجازه داده نشد؛ با دکمهٔ «بازگردانی پشتیبان» در تنظیمات می‌توانی فایل را خودت انتخاب کنی.";
+    return;
+  }
+  const r = autoRestore(false);
+  if (r === "done") { toast("حساب و داده‌ها بازیابی شد."); return; }
+  $("restoreNote").textContent = "پشتیبانی در گوشی پیدا نشد؛ با دکمهٔ «بازگردانی پشتیبان» فایل پشتیبان را انتخاب کن.";
+};
+
+if ($("autoRestoreBtn")) {
+  $("autoRestoreBtn").addEventListener("click", function () {
+    const r = autoRestore(true);
+    if (r === "none") {
+      $("restoreNote").textContent = "پشتیبانی خودکار پیدا نشد؛ می‌توانی فایل پشتیبان را خودت انتخاب کنی.";
+    } else if (r === "asking") {
+      $("restoreNote").textContent = "به گوشی اجازهٔ خواندن عکس‌ها را بده تا پشتیبان خوانده شود.";
+    }
+  });
+}
+
+bootSession();
+</script>
+</body>
+</html>
