@@ -718,7 +718,7 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 const STORE_KEY = "dentcheck.web.v1";
 const PLANS = {
   standard: {
-    key: "standard", label: "دمو", role: "محدود", maxVehicles: 3,
+    key: "standard", label: "دمو", role: "", maxVehicles: 3,
     sub: "۳ بیمار برای استفادهٔ آزمایشی",
     desc: "نسخهٔ دمو: حداکثر ۳ بیمار و بی‌نهایت اقدام دندانپزشکی. برای استفادهٔ شخصی و آزمایش."
   },
@@ -1944,7 +1944,7 @@ function renderBadge() {
   planBadge.textContent = "نسخهٔ " + p.label;
   planBadge.classList.toggle("gold", isGold());
   brandSub.textContent = state.shopName
-    ? state.shopName + " · " + p.role
+    ? state.shopName + (p.role ? " · " + p.role : "")
     : "دستیار دندانپزشک · یادآور نوبت";
 }
 
