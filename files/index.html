@@ -299,7 +299,7 @@
       <span class="auth-logo" role="img" aria-label="دنتال ست"></span>
       <div>
         <div class="auth-title" dir="ltr">Dental Set</div>
-        <div class="auth-sub" dir="ltr">Dental Patient Manager</div>
+        <div class="auth-sub">یادآور اقدامات دندانپزشکی</div>
       </div>
     </div>
     <div class="auth-tabs">
@@ -325,7 +325,7 @@
         <span class="brand-logo" role="img" aria-label="دنتال ست"></span>
         <div>
           <div class="brand-name" dir="ltr">Dental Set</div>
-          <div class="brand-sub" id="brandSub" dir="ltr">Dental Patient Manager</div>
+          <div class="brand-sub" id="brandSub">یادآور اقدامات دندانپزشکی</div>
         </div>
         <span class="plan-badge" id="planBadge">دمو</span>
       </div>
@@ -1945,7 +1945,7 @@ function renderBadge() {
   planBadge.classList.toggle("gold", isGold());
   brandSub.textContent = state.shopName
     ? state.shopName + " · " + p.role
-    : "Dental Patient Manager";
+    : "دستیار دندانپزشک · یادآور نوبت";
 }
 
 function renderStats(items) {
