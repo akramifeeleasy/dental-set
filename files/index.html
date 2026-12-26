@@ -273,6 +273,7 @@
   .auth-logo{width:64px;height:64px;border-radius:16px;display:block}
   .auth-title{font-size:17px;font-weight:800}
   .auth-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .scard.guide-hl{box-shadow:0 0 0 2px #2563eb, 0 8px 24px rgba(37,99,235,.18)}
   .auth-tabs{display:flex;background:#f2f5fb;border-radius:12px;padding:4px;margin-bottom:16px}
   .auth-tab{
     flex:1;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--muted);
@@ -298,7 +299,7 @@
       <span class="auth-logo" role="img" aria-label="دنتال ست"></span>
       <div>
         <div class="auth-title" dir="ltr">Dental Set</div>
-        <div class="auth-sub">یادآور اقدامات دندانپزشکی</div>
+        <div class="auth-sub" dir="ltr">Dental Patient Manager</div>
       </div>
     </div>
     <div class="auth-tabs">
@@ -324,7 +325,7 @@
         <span class="brand-logo" role="img" aria-label="دنتال ست"></span>
         <div>
           <div class="brand-name" dir="ltr">Dental Set</div>
-          <div class="brand-sub" id="brandSub">یادآور اقدامات دندانپزشکی</div>
+          <div class="brand-sub" id="brandSub" dir="ltr">Dental Patient Manager</div>
         </div>
         <span class="plan-badge" id="planBadge">دمو</span>
       </div>
@@ -444,7 +445,7 @@
         </div>
       </div>
 
-      <div class="scard">
+      <div class="scard" id="profileCard">
         <h3>اطلاعات شما</h3>
         <p class="hint">این اطلاعات در متن پیامک یادآوری و فاکتور استفاده می‌شود.</p>
         <div class="field">
@@ -1944,7 +1945,7 @@ function renderBadge() {
   planBadge.classList.toggle("gold", isGold());
   brandSub.textContent = state.shopName
     ? state.shopName + " · " + p.role
-    : "دستیار دندانپزشک · یادآور نوبت";
+    : "Dental Patient Manager";
 }
 
 function renderStats(items) {
@@ -2329,7 +2330,10 @@ $("plans").addEventListener("change", function (e) {
   toast(val === "golden" ? "نسخهٔ طلایی فعال شد؛ بیمار نامحدود." : "نسخهٔ دمو فعال شد.");
 });
 
-$("shopName").addEventListener("input", function (e) { state.shopName = e.target.value; saveState(); renderBadge(); });
+$("shopName").addEventListener("input", function (e) {
+  state.shopName = e.target.value; saveState(); renderBadge();
+  const pc = $("profileCard"); if (pc) pc.classList.remove("guide-hl");
+});
 $("senderLine").addEventListener("input", function (e) { state.senderLine = e.target.value; saveState(); });
 $("cardNumber").addEventListener("input", function (e) {
   state.cardNumber = latinDigits(e.target.value).replace(/[^0-9]/g, "").slice(0, 16);
@@ -2826,7 +2830,41 @@ async function doRegister() {
   users[phone] = { pass: h, createdAt: new Date().toISOString() };
   writeUsers(users);
   startSession(phone);
-  toast("حساب ساخته شد؛ خوش آمدی!");
+  openSetupGuide();
+}
+
+/* راهنمای ثبت مطب و مشخصات بعد از ثبت‌نام */
+function openSetupGuide() {
+  const step = function (n, title, desc) {
+    return '<div style="display:flex;gap:8px;align-items:flex-start">' +
+      '<b style="color:#2563eb;flex:0 0 auto">' + fa(n) + '.</b>' +
+      '<span><b>' + title + '</b> — ' + desc + '</span></div>';
+  };
+  const body =
+    '<p style="font-size:13.5px;line-height:2;margin:0 0 12px">حسابت ساخته شد. برای شروع، مشخصات مطب را در تب «تنظیمات» کامل کن:</p>' +
+    '<div style="display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.9">' +
+      step(1, "نام مطب / نام شما", "در پیامک‌ها و فاکتور استفاده می‌شود.") +
+      step(2, "شمارهٔ خط ارسال پیامک", "شماره‌ای که پیامک‌ها از آن فرستاده می‌شود.") +
+      step(3, "شمارهٔ کارت و شبا", "برای درج در فاکتور بیمار.") +
+      step(4, "متن پیامک‌ها", "متن ثبت نوبت و یادآوری‌ها را می‌توانی همین‌جا تغییر بدهی.") +
+    '</div>' +
+    '<p class="hint" style="margin:12px 0 0">این اطلاعات خودکار ذخیره می‌شوند؛ دکمهٔ ذخیره لازم نیست.</p>';
+  openModal("راهنمای ثبت مطب", body,
+    '<button class="btn ghost" data-close>بعداً</button>' +
+    '<button class="btn primary" id="goSettingsBtn">رفتن به تنظیمات</button>',
+    function () {
+      $("goSettingsBtn").addEventListener("click", function () {
+        closeModal();
+        switchTab("settings");
+        const card = $("profileCard");
+        const input = $("shopName");
+        if (card) {
+          card.classList.add("guide-hl");
+          setTimeout(function () { card.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
+        }
+        setTimeout(function () { if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } } }, 550);
+      });
+    });
 }
 
 function openLogout() {
