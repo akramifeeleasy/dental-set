@@ -1289,7 +1289,7 @@ function buildMessage(v, r) {
     .replace(/\{name\}/g, v.owner || "بیمار")
     .replace(/\{car\}/g, v.model || "بیمار")
     .replace(/\{plate\}/g, v.plate || "—")
-    .replace(/\{service\}/g, r.type)
+    .replace(/\{service\}/g, (r.last && r.last.type) || r.type)
     .replace(/\{due\}/g, due)
     .replace(/\{shop\}/g, state.shopName || "دنتال ست");
 }
@@ -1337,7 +1337,7 @@ function buildInvoice(v, items) {
   // هر اقدام با همان قالب قبلی فاکتور درج می‌شود (اقدام، تاریخ، مبلغ، توضیح)
   function serviceLines(s) {
     const out = [];
-    out.push("اقدام: " + s.type + (s.tooth ? " — دندان " + s.tooth : ""));
+    out.push("اقدام: " + s.type);
     out.push("تاریخ: " + jLabel(s.date));
     out.push("مبلغ: " + (s.cost ? moneyFmt(s.cost) : "توافقی"));
     if (s.note) out.push("توضیح: " + s.note);
