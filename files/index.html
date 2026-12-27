@@ -2980,6 +2980,51 @@ if ($("autoRestoreBtn")) {
   });
 }
 
+/* ---------- مدیریت دکمهٔ بک در PWA ---------- */
+(function () {
+  let exitPending = false;
+  let toastTimer = null;
+  function showBackToast() {
+    let t = document.getElementById("__pwaExitToast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "__pwaExitToast";
+      t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);" +
+        "background:rgba(13,27,52,.92);color:#fff;padding:10px 18px;border-radius:10px;" +
+        "font-family:Vazirmatn,sans-serif;font-size:14px;z-index:99999;" +
+        "box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .3s;opacity:0;pointer-events:none;";
+      document.body.appendChild(t);
+    }
+    t.textContent = "برای خروج از برنامه، دوباره دکمهٔ برگشت را بزن.";
+    t.style.opacity = "1";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.opacity = "0"; }, 2200);
+  }
+  function handleBack() {
+    const m = document.getElementById("modalRoot");
+    if (m && m.classList.contains("open")) { closeModal(); return true; }
+    const p = document.querySelector(".panel:not([hidden])");
+    if (p && p.id !== "tab-vehicles") { switchTab("vehicles"); return true; }
+    return false;
+  }
+  // یک ورودی در history بساز تا دکمهٔ بک را بگیریم
+  try { history.replaceState({pwa: true}, "", location.href); history.pushState({pwa: true}, "", location.href); } catch (e) {}
+  window.addEventListener("popstate", function () {
+    if (handleBack()) {
+      try { history.pushState({pwa: true}, "", location.href); } catch (e) {}
+      return;
+    }
+    if (!exitPending) {
+      exitPending = true;
+      showBackToast();
+      try { history.pushState({pwa: true}, "", location.href); } catch (e) {}
+      setTimeout(function () { exitPending = false; }, 2500);
+    } else {
+      // اجازهٔ خروج: کاری نکن تا مرورگر/ PWA بسته شود
+    }
+  });
+})();
+
 bootSession();
 </script>
 <script>
