@@ -286,7 +286,18 @@ public class MainActivity extends Activity {
             return;
         }
         lastBackPress = now;
-        Toast.makeText(MainActivity.this, "برای خروج از برنامه، دوباره دکمهٔ برگشت را بزن.", Toast.LENGTH_SHORT).show();
+        if (web != null) {
+            web.evaluateJavascript(
+                    "(function(){var t=document.getElementById('__exitToast');" +
+                    "if(!t){t=document.createElement('div');t.id='__exitToast';" +
+                    "t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);" +
+                    "background:rgba(13,27,52,.92);color:#fff;padding:10px 18px;border-radius:10px;" +
+                    "font-family:Vazirmatn,sans-serif;font-size:14px;z-index:99999;" +
+                    "box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .3s;opacity:0';" +
+                    "document.body.appendChild(t);}t.textContent='برای خروج از برنامه، دوباره دکمهٔ برگشت را بزن.';" +
+                    "t.style.opacity='1';clearTimeout(t._h);t._h=setTimeout(function(){t.style.opacity='0';},2200);})()",
+                    null);
+        }
     }
 
     /** پل جاوااسکریپت برای ارسال پیامک از خط همین گوشی و پشتیبان */
