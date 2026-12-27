@@ -3017,10 +3017,14 @@ if ($("autoRestoreBtn")) {
     if (!exitPending) {
       exitPending = true;
       showBackToast();
-      try { history.pushState({pwa: true}, "", location.href); } catch (e) {}
-      setTimeout(function () { exitPending = false; }, 2500);
+      // بدون pushState بمان تا back دوم بتواند خارج شود
+      setTimeout(function () {
+        exitPending = false;
+        try { history.pushState({pwa: true}, "", location.href); } catch (e) {}
+      }, 2500);
     } else {
-      // اجازهٔ خروج: کاری نکن تا مرورگر/ PWA بسته شود
+      exitPending = false;
+      // اجازهٔ خروج
     }
   });
 })();

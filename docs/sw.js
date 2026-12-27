@@ -1,4 +1,4 @@
-const CACHE = 'dentalset-v2';
+const CACHE = 'dentalset-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
