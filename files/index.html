@@ -1015,16 +1015,22 @@ function statusOf(daysLeft, kmLeft) {
   return "ok";
 }
 
+function serviceKey(s) {
+  if (!s) return "";
+  return s.type + (s.tooth ? " · دندان " + s.tooth : "");
+}
+
 function vehicleReminders(v) {
   const groups = {};
   (v.services || []).forEach(function (s) {
-    if (!groups[s.type]) groups[s.type] = [];
-    groups[s.type].push(s);
+    const key = serviceKey(s);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(s);
   });
   const today = jdnOf(todayJ());
   const out = [];
-  Object.keys(groups).forEach(function (type) {
-    const arr = groups[type].slice().sort(function (a, b) {
+  Object.keys(groups).forEach(function (key) {
+    const arr = groups[key].slice().sort(function (a, b) {
       return (jdnOf(b.date) - jdnOf(a.date)) || ((b.km || 0) - (a.km || 0));
     });
     const last = arr[0];
@@ -1033,7 +1039,7 @@ function vehicleReminders(v) {
     const daysLeft = nextDate ? (jdnOf(nextDate) - today) : null;
     const kmLeft = (nextKm && v.km) ? (nextKm - v.km) : null;
     out.push({
-      type: type,
+      type: key,
       last: last,
       nextDate: nextDate,
       nextKm: nextKm,
@@ -1331,7 +1337,7 @@ function buildInvoice(v, items) {
   // هر اقدام با همان قالب قبلی فاکتور درج می‌شود (اقدام، تاریخ، مبلغ، توضیح)
   function serviceLines(s) {
     const out = [];
-    out.push("اقدام: " + s.type);
+    out.push("اقدام: " + s.type + (s.tooth ? " — دندان " + s.tooth : ""));
     out.push("تاریخ: " + jLabel(s.date));
     out.push("مبلغ: " + (s.cost ? moneyFmt(s.cost) : "توافقی"));
     if (s.note) out.push("توضیح: " + s.note);
@@ -1591,7 +1597,7 @@ function openServiceDetail(vehicleId, type) {
   const v = state.vehicles.find(function (x) { return x.id === vehicleId; });
   if (!v) return;
   const r = vehicleReminders(v).find(function (x) { return x.type === type; });
-  const recs = (v.services || []).filter(function (s) { return s.type === type; })
+  const recs = (v.services || []).filter(function (s) { return serviceKey(s) === type; })
     .sort(function (a, b) { return jdnOf(b.date) - jdnOf(a.date) || ((b.km || 0) - (a.km || 0)); });
   const last = recs[0];
   if (!r || !last) return;
@@ -1609,6 +1615,7 @@ function openServiceDetail(vehicleId, type) {
     row("وضعیت", '<span class="pill ' + r.status + '">' + STATUS_TEXT[r.status] + "</span>") +
     row("بیمار", esc(v.model) + (v.plate ? " · " + esc(v.plate) : "")) +
     row("تاریخ انجام", jLabel(last.date)) +
+    (last.tooth ? row("شمارهٔ دندان", fa(last.tooth)) : "") +
     (last.cost ? row("هزینه", money(last.cost)) : "") +
     (last.months ? row("تکرار زمانی", "هر " + fa(last.months) + " ماه") : "") +
     row("سررسید بعدی", dueLine(r)) +
@@ -1621,7 +1628,7 @@ function openServiceDetail(vehicleId, type) {
       "</div>" : "") +
     (hasBatch
       ? '<div class="kv-note" style="margin-bottom:12px">🧾 این مراجعه شامل ' + fa(batch.length) + " اقدام است: " +
-        batch.map(function (s) { return esc(s.type); }).join(" · ") + "</div>"
+        batch.map(function (s) { return esc(s.type) + (s.tooth ? " — دندان " + fa(s.tooth) : ""); }).join(" · ") + "</div>"
       : "") +
     (v.phone
       ? '<button class="btn soft block" id="svcInvoice">📩 ارسال فاکتور برای بیمار' +
@@ -1633,7 +1640,7 @@ function openServiceDetail(vehicleId, type) {
       '<ul class="timeline">' + recs.slice(1).map(function (s) {
         const bits = [jLabel(s.date)];
         if (s.cost) bits.push(money(s.cost));
-        return '<li class="tl-item"><div class="tl-title">' + esc(s.type) + "</div>" +
+        return '<li class="tl-item"><div class="tl-title">' + esc(s.type) + (s.tooth ? " — دندان " + fa(s.tooth) : "") + "</div>" +
           '<div class="tl-meta">' + bits.join(" · ") + "</div>" +
           (s.note ? '<div class="tl-note">' + esc(s.note) + "</div>" : "") +
           '<button class="btn link sm danger" data-sid="' + s.id + '" style="padding:2px 0">حذف این اقدام</button>' +
@@ -1677,6 +1684,10 @@ function openServiceForm(vehicleId) {
   const v = state.vehicles.find(function (x) { return x.id === vehicleId; });
   if (!v) return;
   const types = (state.serviceTypes || []).slice();
+  const toothNums = [];
+  for (let q = 1; q <= 4; q++) for (let n = 1; n <= 8; n++) toothNums.push(q * 10 + n);
+  for (let q = 5; q <= 8; q++) for (let n = 1; n <= 5; n++) toothNums.push(q * 10 + n);
+  const toothOptions = toothNums.map(function (n) { return '<option value="' + n + '"></option>'; }).join("");
   const options = '<option value="">— انتخاب عنوان —</option>' +
     types.map(function (p, i) {
       return '<option value="' + i + '">' + esc(p.name) + "</option>";
@@ -1686,6 +1697,10 @@ function openServiceForm(vehicleId) {
     '<div id="svcStaged" hidden style="margin-bottom:12px"></div>' +
     '<div class="field"><label>نوع اقدام / کار انجام‌شده</label>' +
       '<select id="sType">' + options + "</select></div>" +
+    '<div class="field"><label>شمارهٔ دندان (اختیاری)</label>' +
+      '<input class="input" id="sTooth" list="toothList" inputmode="numeric" placeholder="مثلاً ۱۶">' +
+      '<datalist id="toothList">' + toothOptions + '</datalist>' +
+      '<div class="datehint">شمارهٔ FDI: دندان‌های دائمی ۱۱–۴۸، شیری ۵۱–۸۵</div></div>' +
     '<div class="field" id="customWrap" hidden><label>نام کار</label>' +
       '<input class="input" id="sCustom" placeholder="مثلاً: جرم‌گیری"></div>' +
     '<div class="field"><label>تاریخ انجام</label>' + datePickerHTML("s-date", todayJ()) +
@@ -1745,6 +1760,7 @@ function openServiceForm(vehicleId) {
         $("sCustom").value = "";
         $("customWrap").hidden = true;
         $("sCost").value = "";
+        $("sTooth").value = "";
         $("sNote").value = "";
         monthsEl.value = "";
         updateSaveLabel();
@@ -1768,7 +1784,7 @@ function openServiceForm(vehicleId) {
             const bits = [jLabel(s.date)];
             if (s.cost) bits.push(moneyFmt(s.cost));
             return '<div class="rem ok" style="margin-bottom:6px">' +
-              '<div style="flex:1"><div class="rem-title">' + fa(i + 1) + ". " + esc(s.type) + "</div>" +
+              '<div style="flex:1"><div class="rem-title">' + fa(i + 1) + ". " + esc(s.type) + (s.tooth ? " — دندان " + fa(s.tooth) : "") + "</div>" +
                 '<div class="rem-due">' + bits.join(" · ") + (s.note ? " · " + esc(s.note) : "") + "</div></div>" +
               '<button class="btn link sm danger" data-unstage="' + i + '" style="padding:2px 0">حذف</button>' +
               "</div>";
@@ -1783,6 +1799,7 @@ function openServiceForm(vehicleId) {
       }
 
       function collect() {
+        const tooth = latinDigits($("sTooth").value).trim();
         let type;
         if (sel.value === "custom") {
           type = $("sCustom").value.trim();
@@ -1795,12 +1812,12 @@ function openServiceForm(vehicleId) {
           if (!picked) { toast("عنوان اقدام را انتخاب کن."); return null; }
           type = picked.name;
         }
-        if (draft.some(function (x) { return x.type === type; })) {
-          toast("«" + type + "» قبلاً در همین مراجعه اضافه شده است.");
+        if (draft.some(function (x) { return serviceKey(x) === serviceKey({ type: type, tooth: tooth }); })) {
+          toast("«" + type + (tooth ? " — دندان " + tooth : "") + "» قبلاً در همین مراجعه اضافه شده است.");
           return null;
         }
         return {
-          id: uid(), type: type, date: readPicker("s-date"),
+          id: uid(), type: type, tooth: tooth, date: readPicker("s-date"),
           km: 0,
           cost: Number(latinDigits($("sCost").value).replace(/[^0-9]/g, "")) || 0,
           months: Number(latinDigits(monthsEl.value).replace(/[^0-9]/g, "")) || 0,
