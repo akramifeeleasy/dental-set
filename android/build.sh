@@ -61,7 +61,7 @@ CSS
 
 # ۳) کد جاوا
 find src/main/java build/gen -name '*.java' > build/sources.txt
-javac -source 8 -target 8 -bootclasspath "$AJ" -d build/classes @build/sources.txt
+javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJ" -d build/classes @build/sources.txt
 
 # ۴) dex
 (cd build/classes && jar cf ../classes.jar .)
